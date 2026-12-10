@@ -7,12 +7,12 @@
     'app.tagline': '本地流量分析',
     'btn.recapture': '重新抓包',
     'btn.open': '打开抓包文件',
-    'btn.export': '导出 ▾',
+    'btn.export': '导出',
     'export.md': 'Markdown 报告',
     'export.csv': '连接明细 CSV',
     'export.json': 'JSON 数据',
 
-    'hero.title': '看看你的电脑，正在偷偷上传什么',
+    'hero.title': '看看你的电脑，\n正在偷偷上传什么',
     'hero.sub1': '抓 3 分钟网络流量，逐条列出每个程序连了谁、传了多少，',
     'hero.sub2': '并自动检查 PCDN 偷跑、后台偷偷上传、被公网扫描等异常。',
     'w1.tag': '方式一', 'w1.title': '直接抓包（推荐）',
@@ -187,12 +187,12 @@
     'app.tagline': 'local traffic analyzer',
     'btn.recapture': 'Capture again',
     'btn.open': 'Open capture',
-    'btn.export': 'Export ▾',
+    'btn.export': 'Export',
     'export.md': 'Markdown report',
     'export.csv': 'Connections CSV',
     'export.json': 'JSON data',
 
-    'hero.title': 'See what your PC is secretly uploading',
+    'hero.title': 'See what your PC is\nsecretly uploading',
     'hero.sub1': 'Capture 3 minutes of traffic and see which program connected where and how much it sent,',
     'hero.sub2': 'with automatic checks for PCDN seeding, hidden uploads and inbound scans.',
     'w1.tag': 'OPTION 1', 'w1.title': 'Capture now (recommended)',
@@ -367,12 +367,12 @@
     'app.tagline': 'ローカル通信分析',
     'btn.recapture': '再キャプチャ',
     'btn.open': 'キャプチャを開く',
-    'btn.export': 'エクスポート ▾',
+    'btn.export': 'エクスポート',
     'export.md': 'Markdown レポート',
     'export.csv': '接続一覧 CSV',
     'export.json': 'JSON データ',
 
-    'hero.title': 'PC が裏で何を送っているか、見てみましょう',
+    'hero.title': 'PC が裏で\n何を送っているか\n見てみましょう',
     'hero.sub1': '3 分間の通信をキャプチャし、どのプログラムがどこへ何を送ったかを一覧にします。',
     'hero.sub2': 'PCDN の不正送信、隠れたアップロード、外部からのスキャンを自動チェックします。',
     'w1.tag': '方法 1', 'w1.title': 'その場でキャプチャ（推奨）',
@@ -547,12 +547,12 @@
     'app.tagline': '로컬 트래픽 분석',
     'btn.recapture': '다시 캡처',
     'btn.open': '캡처 열기',
-    'btn.export': '내보내기 ▾',
+    'btn.export': '내보내기',
     'export.md': 'Markdown 보고서',
     'export.csv': '연결 목록 CSV',
     'export.json': 'JSON 데이터',
 
-    'hero.title': '내 PC가 몰래 무엇을 올리는지 확인하세요',
+    'hero.title': '내 PC가 몰래\n무엇을 올리는지\n확인하세요',
     'hero.sub1': '3분간 트래픽을 캡처해 어떤 프로그램이 어디로 얼마나 보냈는지 보여줍니다.',
     'hero.sub2': 'PCDN 몰래 업로드, 백그라운드 업로드, 외부 스캔을 자동으로 점검합니다.',
     'w1.tag': '방법 1', 'w1.title': '바로 캡처 (권장)',
@@ -727,12 +727,12 @@
     'app.tagline': 'análise de tráfego local',
     'btn.recapture': 'Capturar novamente',
     'btn.open': 'Abrir captura',
-    'btn.export': 'Exportar ▾',
+    'btn.export': 'Exportar',
     'export.md': 'Relatório Markdown',
     'export.csv': 'Conexões em CSV',
     'export.json': 'Dados JSON',
 
-    'hero.title': 'Veja o que o seu PC está enviando sem você saber',
+    'hero.title': 'Veja o que o seu PC\nenvia sem você saber',
     'hero.sub1': 'Capture 3 minutos de tráfego e veja qual programa conectou aonde e quanto enviou,',
     'hero.sub2': 'com verificação automática de PCDN, uploads escondidos e varreduras externas.',
     'w1.tag': 'OPÇÃO 1', 'w1.title': 'Capturar agora (recomendado)',
@@ -1356,6 +1356,17 @@
   };
   Object.keys(extra4).forEach(function (l) {
     Object.keys(extra4[l]).forEach(function (k) { dict[l][k] = extra4[l][k]; });
+  });
+
+  var extra5 = {
+    zh: { 'stamp.pass': '通过', 'stamp.check': '注意', 'stamp.alert': '告警', 'lang.label': '语言' },
+    en: { 'stamp.pass': 'PASS', 'stamp.check': 'CHECK', 'stamp.alert': 'ALERT', 'lang.label': 'Language' },
+    ja: { 'stamp.pass': '合格', 'stamp.check': '注意', 'stamp.alert': '警告', 'lang.label': '言語' },
+    ko: { 'stamp.pass': '통과', 'stamp.check': '주의', 'stamp.alert': '경고', 'lang.label': '언어' },
+    pt: { 'stamp.pass': 'OK', 'stamp.check': 'ATENÇÃO', 'stamp.alert': 'ALERTA', 'lang.label': 'Idioma' }
+  };
+  Object.keys(extra5).forEach(function (l) {
+    Object.keys(extra5[l]).forEach(function (k) { dict[l][k] = extra5[l][k]; });
   });
 
   function t(lang, key, vars) {

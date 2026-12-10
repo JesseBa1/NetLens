@@ -5,345 +5,540 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NetLens</title>
 <style>
+  @font-face{font-family:"Plex Sans";src:url(fonts/plex-sans.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+  @font-face{font-family:"Plex Mono";src:url(fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Plex Mono";src:url(fonts/plex-mono-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+
   :root{
-    --bg:#f5f7fb; --bg2:#eef2f9; --card:#ffffff; --card2:#f7f9fd;
-    --line:#e2e8f2; --line2:#eef2f8;
-    --text:#15202e; --muted:#5d6b80; --dim:#8a97ab;
-    --accent:#2f6fed; --accent-weak:rgba(47,111,237,.10);
-    --ok:#0f9d76; --ok-weak:rgba(15,157,118,.10);
-    --warn:#b26b00; --warn-weak:rgba(255,176,32,.16); --up-line:#ef8b13;
-    --bad:#d9384a; --bad-weak:rgba(217,56,74,.10);
-    --shadow:0 1px 2px rgba(16,32,55,.04), 0 8px 24px rgba(16,32,55,.05);
-    --chip:#f0f4fb; --chip-line:#e1e8f4;
-    --mono:"Cascadia Mono","Consolas","SFMono-Regular",ui-monospace,monospace;
+    --paper:#f2eee3; --paper-2:#faf7ee; --paper-3:#e9e3d3;
+    --ink:#1b1a14; --ink-2:#4b473a; --ink-3:#6a6453;
+    --rule:#d3ccb9; --rule-2:#e2dccc;
+    --accent:#0e5c43; --ok:#0e5c43; --warn:#8a4a05; --bad:#9a2b20;
+    --down:#1b5b70; --up:#a04a18;
+    /* names used by the chart renderer */
+    --line:#ddd5c2; --dim:var(--ink-3); --muted:var(--ink-2);
+    --card:var(--paper-2); --up-line:var(--up); --chart-fill:rgba(27,91,112,.10);
+    --shadow:0 1px 0 rgba(27,26,20,.05), 0 24px 48px -28px rgba(27,26,20,.38);
+    --font-ui:"Plex Sans","Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+    --font-mono:"Plex Mono","Cascadia Mono",Consolas,"SF Mono",ui-monospace,monospace;
   }
   [data-theme="dark"]{
-    --bg:#0b0f17; --bg2:#0f1520; --card:#141b28; --card2:#182132;
-    --line:#222d40; --line2:#1b2434;
-    --text:#e8eefc; --muted:#8b9ab5; --dim:#5f6f8c;
-    --accent:#4f8cff; --accent-weak:rgba(79,140,255,.14);
-    --ok:#33d69f; --ok-weak:rgba(51,214,159,.12);
-    --warn:#ffb020; --warn-weak:rgba(255,176,32,.12); --up-line:#ffb020;
-    --bad:#ff5d6c; --bad-weak:rgba(255,93,108,.12);
-    --shadow:0 1px 2px rgba(0,0,0,.2);
-    --chip:#1d2839; --chip-line:#27354b;
+    --paper:#12130f; --paper-2:#191a14; --paper-3:#22231b;
+    --ink:#ede7d6; --ink-2:#c3bca8; --ink-3:#948d7b;
+    --rule:#2e2f25; --rule-2:#24251d;
+    --accent:#7ad6b1; --ok:#7ad6b1; --warn:#e7a55e; --bad:#ec8376;
+    --down:#8cc4d6; --up:#e2955f;
+    --line:#3a3b30; --chart-fill:rgba(140,196,214,.10);
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 30px 60px -30px rgba(0,0,0,.85);
   }
+
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
-    font-family:"Microsoft YaHei UI","Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
-  button,select{font-family:inherit}
-  header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
-    padding:11px 20px;background:color-mix(in srgb,var(--bg) 86%,transparent);
-    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.3px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-  .logo small{color:var(--muted);font-weight:400;margin-left:4px;font-size:12px}
-  .spacer{flex:1}
-  .btn{border:1px solid var(--line);background:var(--card);color:var(--text);
-    padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s;white-space:nowrap}
-  .btn:hover{border-color:var(--accent);color:var(--accent)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .btn.primary:hover{filter:brightness(1.06);color:#fff}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn:disabled:hover{border-color:var(--line);color:var(--text)}
-  .btn.icon{padding:7px 9px;font-size:14px}
-  select.lang{border:1px solid var(--line);background:var(--card);color:var(--text);
-    padding:6px 8px;border-radius:8px;font-size:12.5px;cursor:pointer;outline:none}
-  main{padding:22px;max-width:1500px;margin:0 auto}
-
-  .hero{text-align:center;padding:30px 16px 8px}
-  .hero h1{font-size:29px;margin:0 0 10px;letter-spacing:.3px}
-  .hero p{color:var(--muted);margin:5px 0;font-size:15px;line-height:1.75}
-  .starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;
-    max-width:940px;margin:26px auto 0}
-  .starter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
-    text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
-  .starter .n{color:var(--accent);font-weight:700;font-size:11px;letter-spacing:1.2px}
-  .starter b{font-size:15px}
-  .starter p{color:var(--dim);font-size:12.5px;margin:0;line-height:1.7;flex:1}
-  .starter .btn{margin-top:12px;text-align:center}
-  .dropzone{border:1.5px dashed var(--line);border-radius:14px;padding:16px;max-width:940px;margin:18px auto 0;
-    color:var(--dim);font-size:13px;transition:.2s;text-align:center;background:var(--card2)}
-  .dropzone.over{border-color:var(--accent);background:var(--accent-weak);color:var(--text)}
-  .dropzone .hintline{color:var(--warn);margin-top:6px;font-size:12.5px}
-
-  .verdict{border-radius:12px;padding:13px 16px;margin-bottom:14px;border:1px solid var(--line);
-    display:flex;gap:13px;align-items:center;background:var(--card);box-shadow:var(--shadow)}
-  .verdict .icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;font-size:19px;flex:none;font-weight:700}
-  .verdict.ok .icon{background:var(--ok-weak);color:var(--ok)}
-  .verdict.warn .icon{background:var(--warn-weak);color:var(--warn)}
-  .verdict.bad .icon{background:var(--bad-weak);color:var(--bad)}
-  .verdict .t{font-size:15.5px;font-weight:600;margin-bottom:2px}
-  .verdict .d{color:var(--muted);font-size:12.5px;line-height:1.65}
-  .verdict.ok{border-left:3px solid var(--ok)}
-  .verdict.warn{border-left:3px solid var(--warn)}
-  .verdict.bad{border-left:3px solid var(--bad)}
-
-  .grid{display:grid;gap:12px}
-  .cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow)}
-  .card .k{color:var(--muted);font-size:12px;margin-bottom:6px;display:flex;gap:5px;align-items:center}
-  .card .k .i{width:14px;height:14px;border-radius:50%;border:1px solid var(--dim);color:var(--dim);
-    font-size:9.5px;line-height:12px;text-align:center;cursor:help;flex:none;font-family:var(--mono)}
-  .card .v{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.3px}
-  .card .s{color:var(--dim);font-size:11px;margin-top:4px;line-height:1.5}
-  .v.up{color:var(--warn)} .v.down{color:var(--accent)} .v.ok{color:var(--ok)} .v.bad{color:var(--bad)}
-  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:6px 0 16px;flex-wrap:wrap}
-  .tab{padding:9px 14px;border-radius:9px 9px 0 0;cursor:pointer;color:var(--muted);
-    border:1px solid transparent;border-bottom:none;font-size:13px}
-  .tab:hover{color:var(--text)}
-  .tab.active{color:var(--accent);background:var(--card);border-color:var(--line);font-weight:600}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
-  th{color:var(--muted);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--card);z-index:5}
-  tbody tr:hover{background:var(--card2)}
-  td.num,th.num{text-align:right;font-family:var(--mono)}
-  .mono{font-family:var(--mono)}
-  .muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:12px}
-  .tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;
-    background:var(--chip);color:var(--muted);border:1px solid var(--chip-line)}
-  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
-  .pill.ok{background:var(--ok-weak);color:var(--ok)}
-  .pill.warn{background:var(--warn-weak);color:var(--warn)}
-  .checks{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
-  .check{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
-    border-left:3px solid var(--ok);box-shadow:var(--shadow)}
-  .check.warn{border-left-color:var(--warn)}
-  .check.bad{border-left-color:var(--bad)}
-  .check .t{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .check .t b{font-size:13px;font-weight:600}
-  .check .val{font-family:var(--mono);font-size:18px;margin:8px 0 4px;font-weight:600}
-  .check .why{color:var(--muted);font-size:12.5px;line-height:1.65}
-  .check .thr{color:var(--dim);font-size:11.5px;margin-top:6px}
-  .chartwrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 8px;
-    margin-bottom:16px;box-shadow:var(--shadow);position:relative}
-  .chartwrap .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:10px;flex-wrap:wrap}
-  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-  canvas{display:block;width:100%;cursor:crosshair}
-  .chartTip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);
-    border-radius:9px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(16,32,55,.14);
-    display:none;z-index:10;min-width:132px}
-  .chartTip .r{display:flex;justify-content:space-between;gap:14px;line-height:1.7}
-  .chartTip .r b{font-family:var(--mono);font-weight:600}
-  .chartTip .r b.down{color:var(--accent)} .chartTip .r b.up{color:var(--up-line)}
-  .chartTip .t{color:var(--dim);font-size:11px;margin-bottom:2px}
-  .split{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
-  @media(max-width:1100px){.split{grid-template-columns:1fr}}
-  h3{margin:0 0 10px;font-size:14px;font-weight:600}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
-  .panel .body{max-height:430px;overflow:auto;margin:0 -6px}
-  .overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 80%,transparent);
-    backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;flex-direction:column;gap:16px}
-  .overlay.show{display:flex}
-  .spinner{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);
-    border-top-color:var(--accent);animation:spin .9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
-    background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:10px;
-    opacity:0;transition:.25s;z-index:200;font-size:13px;box-shadow:0 8px 28px rgba(16,32,55,.18)}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  input.text{background:var(--card);border:1px solid var(--line);color:var(--text);
-    padding:7px 10px;border-radius:8px;font-family:var(--mono);font-size:12px;width:100%}
-  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .stat-inline{color:var(--muted);font-size:12px}
-  .warnbox{background:var(--warn-weak);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);
-    color:var(--warn);padding:9px 12px;border-radius:9px;font-size:12.5px;margin-bottom:12px}
-  .filebar{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
-  .filebar b{color:var(--text);font-weight:600}
-  #localIpsLine{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  footer{margin-top:24px;color:var(--dim);font-size:12px;line-height:1.8}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);caret-color:var(--ink);
+    font:400 14px/1.55 var(--font-ui);text-rendering:optimizeLegibility}
+  ::selection{background:var(--ink);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
   .hidden{display:none!important}
-  .help h2{font-size:16.5px;margin:24px 0 10px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  *{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--rule);border:3px solid var(--paper)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ink-3)}
+
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- masthead ---------- */
+  .masthead{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;
+    padding:14px clamp(16px,4vw,40px);background:var(--paper);border-bottom:1px solid var(--rule)}
+  .brand{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;flex:none}
+  .brand .mark{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .wordmark{font:600 19px/1 var(--font-ui);letter-spacing:-.01em}
+  .tagline{font:400 9.5px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);padding-left:4px}
+  .spacer{flex:1}
+  .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid var(--rule);background:transparent;color:var(--ink);
+    padding:8px 12px;border-radius:2px;font:500 12px/1 var(--font-ui);letter-spacing:.01em;
+    cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;background:transparent;color:var(--ink-3);border-color:var(--rule)}
+  .btn.icon{width:34px;height:34px;padding:0}
+  .btn.ghost{border-color:transparent}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .themeBtn .sun{display:none}
+  .themeBtn.is-dark .sun{display:block}
+  .themeBtn.is-dark .moon{display:none}
+
+  select.lang{appearance:none;border:1px solid transparent;background:transparent;color:var(--ink-2);
+    font:500 11.5px var(--font-mono);padding:8px 26px 8px 8px;border-radius:2px;cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5L5 6.5L8 3.5' fill='none' stroke='%236a6453' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 8px center}
+  select.lang:hover{color:var(--ink);border-color:var(--rule)}
+  [data-theme="dark"] select.lang{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5L5 6.5L8 3.5' fill='none' stroke='%23948d7b' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+  select.lang option{background:var(--paper-2);color:var(--ink)}
+
+  .menuWrap{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--paper-2);
+    border:1px solid var(--ink);min-width:196px;z-index:30;box-shadow:var(--shadow)}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:none;
+    padding:10px 14px;font:400 12.5px var(--font-ui);color:var(--ink);cursor:pointer}
+  .menu button:hover{background:var(--ink);color:var(--paper)}
+
+  main{max-width:1240px;margin:0 auto;padding:clamp(22px,4vw,44px) clamp(16px,4vw,40px) 96px}
+
+  /* ---------- welcome ---------- */
+  .welcome{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,6vw,92px);
+    align-items:center;align-content:center;padding-top:clamp(18px,5vh,56px);min-height:calc(100vh - 180px)}
+  .welcomeHead h1{margin:0 0 20px;white-space:pre-line;
+    font:600 clamp(32px,3.9vw,50px)/1.08 var(--font-ui);letter-spacing:-.03em}
+  .welcomeHead p{margin:0 0 6px;max-width:44ch;color:var(--ink-2);font-size:15px;line-height:1.8;text-wrap:pretty}
+  .actions{border-top:1px solid var(--ink)}
+  .action{display:flex;align-items:center;justify-content:space-between;gap:26px;
+    padding:22px 0;border-bottom:1px solid var(--rule)}
+  .action b{display:block;font-size:14.5px;font-weight:600;margin-bottom:5px;letter-spacing:-.01em}
+  .action p{margin:0;max-width:36ch;color:var(--ink-3);font-size:12.5px;line-height:1.65}
+  .action .btn{flex:none}
+  .dropzone{display:flex;align-items:center;gap:12px;margin-top:26px;padding:16px 18px;
+    border:1px dashed var(--rule);color:var(--ink-3);font-size:12.5px;line-height:1.6;
+    transition:border-color .15s ease,background .15s ease,color .15s ease}
+  .dropzone.over{border-color:var(--ink);background:var(--paper-2);color:var(--ink)}
+  .dropzone .i{width:18px;height:18px}
+  .hintline{margin-top:8px;color:var(--warn);font-size:12px}
+
+  /* ---------- result ---------- */
+  .runbar{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+    padding-bottom:10px;border-bottom:1px solid var(--rule);
+    font:400 11.5px/1.5 var(--font-mono);color:var(--ink-3);letter-spacing:.01em}
+  .runbar #fileInfo{color:var(--ink-2)}
+  .runbar .divider{width:24px;height:1px;background:var(--rule);align-self:center}
+  #localIpsLine{max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .verdict{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3.5vw,44px);
+    align-items:start;padding:clamp(22px,3.5vw,38px) 0 clamp(20px,3vw,30px);border-bottom:1px solid var(--rule)}
+  .stamp{transform:rotate(-2.5deg);margin-top:4px;padding:7px 10px 6px;
+    border:2px solid currentColor;color:var(--ok);
+    font:600 10px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;opacity:.92}
+  .verdict.warn .stamp{color:var(--warn)}
+  .verdict.bad .stamp{color:var(--bad)}
+  .verdict .t{margin:0 0 9px;max-width:30ch;
+    font:600 clamp(23px,2.8vw,33px)/1.15 var(--font-ui);letter-spacing:-.022em}
+  .verdict .d{max-width:64ch;color:var(--ink-2);font-size:13.5px;line-height:1.7;text-wrap:pretty}
+
+  .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+  .card{padding:18px 16px 20px;border-left:1px solid var(--rule-2);min-width:0}
+  .card:first-child{border-left:0;padding-left:0}
+  .card:nth-child(7n+1){border-left:0;padding-left:0}
+  .card:nth-child(n+8){border-top:1px solid var(--rule-2)}
+  .card .k{display:flex;align-items:flex-start;gap:6px;margin-bottom:10px;min-height:2.7em;
+    font:400 9.5px/1.35 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .card .k .i{width:20px;height:13px;border:1px solid var(--rule);border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font:400 9px/1 var(--font-mono);color:var(--ink-3);cursor:help;letter-spacing:0;flex:none;text-transform:none}
+  .card .v{font:600 21px/1.1 var(--font-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .card .s{margin-top:6px;color:var(--ink-3);font-size:10.5px;line-height:1.45}
+  .v.up{color:var(--up)} .v.down{color:var(--down)} .v.ok{color:var(--ok)} .v.bad{color:var(--bad)}
+
+  .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--rule);margin:0 0 28px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{display:inline-flex;align-items:center;gap:7px;margin:0 26px -1px 0;padding:14px 0;
+    border:0;border-bottom:2px solid transparent;background:none;
+    color:var(--ink-3);font:500 12px/1 var(--font-ui);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+  .tab .i{opacity:.7}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+  .tab.active .i{opacity:1}
+
+  .panel{background:transparent;border:0;padding:0}
+  .panel h3,.chartwrap h3{margin:0 0 12px;font:500 11px/1 var(--font-mono);letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-2)}
+  .panel .body{max-height:430px;overflow:auto;border-top:1px solid var(--ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{position:sticky;top:0;z-index:2;background:var(--paper);white-space:nowrap;
+    padding:10px 12px;text-align:left;border-bottom:1px solid var(--rule);
+    font:400 9.5px/1 var(--font-mono);letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+  td{padding:11px 12px;border-bottom:1px solid var(--rule-2);white-space:nowrap;vertical-align:baseline}
+  tbody tr:hover td{background:var(--paper-2)}
+  td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+  .muted{color:var(--ink-2)} .dim{color:var(--ink-3)} .small{font-size:12px}
+  .tag{display:inline-block;padding:2px 7px;border:1px solid var(--rule);color:var(--ink-2);font-size:11px}
+
+  .pill{display:inline-block;padding:4px 7px 3px;border:1px solid currentColor;color:var(--ok);
+    font:600 9.5px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+  .pill.warn{color:var(--warn)}
+
+  .chartwrap{position:relative;margin-bottom:44px;padding:18px 20px 10px;
+    border:1px solid var(--rule);background:var(--paper-2)}
+  .chartwrap .head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;margin-bottom:4px}
+  .legend{display:flex;align-items:center;gap:18px;
+    font:400 10.5px var(--font-mono);letter-spacing:.04em;color:var(--ink-3)}
+  .legend i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+  canvas{display:block;width:100%;cursor:crosshair}
+  .chartTip{position:absolute;display:none;z-index:10;min-width:140px;padding:9px 11px;
+    background:var(--paper-2);border:1px solid var(--ink);box-shadow:var(--shadow);
+    font-size:11.5px;pointer-events:none}
+  .chartTip .t{color:var(--ink-3);font-size:10px;letter-spacing:.06em;margin-bottom:3px;font-family:var(--font-mono)}
+  .chartTip .r{display:flex;justify-content:space-between;gap:16px;line-height:1.75}
+  .chartTip .r b{font-family:var(--font-mono);font-weight:600}
+  .chartTip .r b.down{color:var(--down)}
+  .chartTip .r b.up{color:var(--up)}
+
+  .split{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,56px)}
+
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;border-top:1px solid var(--ink)}
+  .check{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+  .check .t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .check .t b{font-size:13px;font-weight:600;letter-spacing:-.01em}
+  .check .val{margin:9px 0 6px;font:600 19px/1 var(--font-mono);font-variant-numeric:tabular-nums}
+  .check .why{color:var(--ink-2);font-size:12.5px;line-height:1.65}
+  .check .thr{margin-top:6px;color:var(--ink-3);font:400 10.5px var(--font-mono)}
+
+  .warnbox{margin:0 0 12px;padding:10px 14px;border:1px solid var(--warn);
+    color:var(--warn);font-size:12.5px;line-height:1.6}
+
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .stat-inline{color:var(--ink-3);font:400 11.5px var(--font-mono)}
+  input.text{width:100%;padding:8px 2px;border:0;border-bottom:1px solid var(--rule);
+    background:transparent;color:var(--ink);font:400 12px var(--font-mono);border-radius:0}
+  input.text:focus{border-bottom-color:var(--ink);outline:none}
+  input.text::placeholder{color:var(--ink-3);opacity:.8}
+
+  footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule-2);
+    color:var(--ink-3);font-size:11.5px;line-height:1.8}
+
+  .help h2{margin:26px 0 10px;font:600 16px/1.3 var(--font-ui);letter-spacing:-.01em}
   .help h2:first-child{margin-top:0}
-  .help p,.help li{color:var(--muted);line-height:1.85;font-size:13.5px}
+  .help p,.help li{color:var(--ink-2);font-size:13px;line-height:1.85}
   .help li{margin:4px 0}
-  .help code{background:var(--chip);border:1px solid var(--chip-line);border-radius:4px;padding:1px 6px;
-    font-family:var(--mono);font-size:12px;color:var(--text)}
-  .help .steps{display:grid;gap:10px;margin:12px 0}
-  .help .step{display:flex;gap:12px;background:var(--card2);border:1px solid var(--line);
-    border-radius:10px;padding:12px 14px}
-  .help .step .num{width:24px;height:24px;flex:none;border-radius:50%;background:var(--accent-weak);
-    color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
-  .help .step .txt{font-size:13px;line-height:1.75;color:var(--text)}
-  .help .step .txt small{color:var(--dim);display:block;margin-top:2px;font-size:12px}
+  .help code{padding:1px 5px;border:1px solid var(--rule);background:var(--paper-2);
+    font:400 11.5px var(--font-mono);color:var(--ink)}
+  .help .steps{display:grid;gap:0;margin:10px 0 4px;border-top:1px solid var(--rule)}
+  .help .step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule-2)}
+  .help .step .num{flex:none;width:22px;height:22px;border:1px solid var(--ink);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font:600 10.5px var(--font-mono)}
+  .help .step .txt{font-size:13px;line-height:1.75;color:var(--ink)}
+  .help .step .txt small{display:block;margin-top:3px;color:var(--ink-3);font-size:12px}
 
   /* ---------- capture dialog ---------- */
-  .modalMask{position:fixed;inset:0;background:rgba(10,16,26,.42);backdrop-filter:blur(4px);
-    display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+  .modalMask{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(20,19,14,.5)}
   .modalMask.show{display:flex}
-  .modal{width:min(780px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;
-    box-shadow:0 24px 70px rgba(16,32,55,.28);overflow:hidden}
-  .modalHead{display:flex;align-items:flex-start;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
-  .modalHead .ttl{font-size:15px;font-weight:600}
-  .modalHead .sub{color:var(--dim);font-size:12.5px;margin-top:3px;line-height:1.6}
-  .modalBody{padding:16px 18px}
-  .seg{display:inline-flex;background:var(--chip);border:1px solid var(--chip-line);border-radius:10px;padding:3px;gap:2px}
-  .segBtn{border:none;background:transparent;color:var(--muted);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px}
-  .segBtn.active{background:var(--card);color:var(--text);box-shadow:var(--shadow);font-weight:600}
-  .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .opt{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;
-    padding:10px 14px;cursor:pointer;font-size:13px;min-width:92px;text-align:center;line-height:1.35;transition:.15s}
-  .opt small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
-  .opt:hover{border-color:var(--accent)}
-  .opt.active{border-color:var(--accent);background:var(--accent-weak);color:var(--accent);font-weight:600}
-  .opt.active small{color:var(--accent)}
-  .customRow{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:12.5px}
-  .customRow input{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
-    background:var(--card);color:var(--text);font-family:var(--mono);font-size:12.5px}
-  .hintline2{color:var(--dim);font-size:12px;line-height:1.7;margin-top:12px}
-  .modalFoot{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--line);background:var(--card2)}
+  .modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--paper-2);
+    border:1px solid var(--ink);box-shadow:var(--shadow)}
+  .modalHead{display:flex;align-items:flex-start;gap:14px;padding:22px 24px;border-bottom:1px solid var(--rule)}
+  .modalHead .ttl{font:600 20px/1.25 var(--font-ui);letter-spacing:-.015em}
+  .modalHead .sub{max-width:52ch;margin-top:5px;color:var(--ink-3);font-size:12px;line-height:1.6}
+  .modalBody{padding:22px 24px}
+  .seg{display:flex;border-bottom:1px solid var(--rule);margin-bottom:20px}
+  .segBtn{margin:0 28px -1px 0;padding:10px 0;border:0;border-bottom:2px solid transparent;
+    background:none;color:var(--ink-3);font:500 12.5px/1 var(--font-ui);cursor:pointer}
+  .segBtn.active{color:var(--ink);border-bottom-color:var(--ink)}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .opt{padding:15px 14px;border:1px solid var(--rule);background:transparent;color:var(--ink);
+    text-align:left;cursor:pointer;font:600 18px/1 var(--font-mono);transition:border-color .15s ease,background .15s ease}
+  .opt small{display:block;margin-top:7px;color:var(--ink-3);
+    font:400 9.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+  .opt:hover{border-color:var(--ink-2)}
+  .opt.active{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper-3)}
+  .opt.active small{color:var(--ink-2)}
+  .customRow{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--ink-2);font-size:12.5px}
+  .customRow input{width:76px;padding:6px 2px;border:0;border-bottom:1px solid var(--rule);
+    background:transparent;color:var(--ink);font:400 13px var(--font-mono)}
+  .customRow input:focus{border-bottom-color:var(--ink);outline:none}
+  .hintline2{margin-top:12px;color:var(--ink-3);font-size:12px;line-height:1.7}
+  .modalFoot{display:flex;align-items:center;gap:10px;padding:15px 24px;border-top:1px solid var(--rule);background:var(--paper)}
+
+  .overlay{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;background:color-mix(in srgb,var(--paper) 94%,transparent)}
+  .overlay.show{display:flex}
+  .scan{position:relative;width:180px;height:2px;background:var(--rule);overflow:hidden}
+  .scan::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:var(--ink);
+    animation:scan 1.15s cubic-bezier(.65,0,.35,1) infinite}
+  @keyframes scan{0%{transform:translateX(-100%)}100%{transform:translateX(322%)}}
+  #overlayText{color:var(--ink-2);font:400 11.5px var(--font-mono);letter-spacing:.06em}
+
+  .toast{position:fixed;left:50%;bottom:28px;z-index:200;padding:10px 16px;
+    background:var(--ink);color:var(--paper);font:400 12px var(--font-mono);
+    transform:translate(-50%,12px);opacity:0;transition:opacity .2s ease,transform .2s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- motion ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .verdict.reveal .t{animation:wipe .65s cubic-bezier(.16,1,.3,1) both}
+  .verdict.reveal .d{animation:rise .5s .12s cubic-bezier(.16,1,.3,1) both}
+  .cards .card{animation:rise .45s cubic-bezier(.16,1,.3,1) both}
+  .cards .card:nth-child(2){animation-delay:.03s}
+  .cards .card:nth-child(3){animation-delay:.06s}
+  .cards .card:nth-child(4){animation-delay:.09s}
+  .cards .card:nth-child(5){animation-delay:.12s}
+  .cards .card:nth-child(6){animation-delay:.15s}
+  .cards .card:nth-child(7){animation-delay:.18s}
+  #chart{animation:rise .55s .08s cubic-bezier(.16,1,.3,1) both}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+  }
+
+  /* ---------- responsive ---------- */
+  @media(max-width:1120px){
+    .cards{grid-template-columns:repeat(4,1fr)}
+    .card:nth-child(5){border-left:0;padding-left:0}
+    .card:nth-child(n+5){border-top:1px solid var(--rule-2)}
+    .card{padding-top:16px;padding-bottom:18px}
+  }
+  @media(max-width:980px){
+    .welcome{grid-template-columns:1fr;gap:34px;padding-top:10px}
+    .welcomeHead h1{max-width:14ch}
+    .split{grid-template-columns:1fr;gap:34px}
+    .checks{grid-template-columns:1fr}
+  }
+  @media(max-width:760px){
+    .masthead{flex-wrap:wrap;gap:8px;padding:10px 16px}
+    .tagline{display:none}
+    .tools{width:100%;justify-content:flex-end;gap:4px}
+    .btn{padding:7px 9px;font-size:11.5px}
+    .cards{grid-template-columns:1fr 1fr}
+    .card{border-left:0;border-top:0;padding-left:0}
+    .card:nth-child(2n){padding-left:16px;border-left:1px solid var(--rule-2)}
+    .card:nth-child(n+3){border-top:1px solid var(--rule-2)}
+    .runbar .divider{display:none}
+    .verdict{grid-template-columns:1fr}
+    .stamp{justify-self:start;margin-top:0}
+    .opts{grid-template-columns:1fr 1fr}
+    .action{flex-direction:column;align-items:flex-start;gap:14px}
+  }
+  @media(max-width:520px){
+    .welcomeHead h1{font-size:31px}
+    .masthead{flex-wrap:nowrap}
+    .masthead .spacer{display:none}
+    .tools{width:auto;flex:none;margin-left:auto;justify-content:flex-end}
+    .tools .btn .label{display:none}
+    .tools .btn{padding:8px;width:34px}
+    .tools .btn .i{width:15px;height:15px}
+    select.lang{font-size:10.5px;padding:7px 20px 7px 4px;background-position:right 4px center}
+    .runbar{font-size:10.5px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo"><span class="dot"></span>NetLens<small data-i18n="app.tagline">本地流量分析</small></div>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-overview" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.4" height="4.4"/><rect x="9.1" y="2.5" width="4.4" height="4.4"/><rect x="2.5" y="9.1" width="4.4" height="4.4"/><rect x="9.1" y="9.1" width="4.4" height="4.4"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 16 16"><path d="M8 1.9l5.1 2v4.2c0 3-2.2 5.1-5.1 6.1-2.9-1-5.1-3.1-5.1-6.1V3.9z"/><path d="M5.6 8l1.7 1.7 3.2-3.4"/></symbol>
+  <symbol id="i-procs" viewBox="0 0 16 16"><rect x="4.6" y="4.6" width="6.8" height="6.8"/><path d="M6.4 1.9v2.7M9.6 1.9v2.7M6.4 11.4v2.7M9.6 11.4v2.7M1.9 6.4h2.7M1.9 9.6h2.7M11.4 6.4h2.7M11.4 9.6h2.7"/></symbol>
+  <symbol id="i-remotes" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M2.6 8h10.8M8 2.4c1.6 1.5 2.4 3.4 2.4 5.6S9.6 12.1 8 13.6C6.4 12.1 5.6 10.2 5.6 8S6.4 3.9 8 2.4z"/></symbol>
+  <symbol id="i-domains" viewBox="0 0 16 16"><path d="M6.4 9.6l3.2-3.2"/><path d="M7.2 4.3l1-1a2.6 2.6 0 013.7 3.7l-1 1"/><path d="M8.8 11.7l-1 1a2.6 2.6 0 01-3.7-3.7l1-1"/></symbol>
+  <symbol id="i-flows" viewBox="0 0 16 16"><path d="M2.6 4.4h10.8M2.6 8h10.8M2.6 11.6h7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 16 16"><path d="M2.8 8a5.2 5.2 0 105.2-5.2c-2 0-3.7 1.1-4.6 2.7"/><path d="M2.6 2.6v3h3"/><path d="M8 5.4V8l1.9 1.2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 16 16"><path d="M3 3.2h6.4a2 2 0 012 2v7.6H5a2 2 0 01-2-2z"/><path d="M5 3.2v9.6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 16 16"><path d="M2.6 5.2h10.8M2.6 10.8h10.8"/><circle cx="6.2" cy="5.2" r="1.6"/><circle cx="10" cy="10.8" r="1.6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M10.4 2.5a5.7 5.7 0 100 11 5.9 5.9 0 010-11z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.4 6.4L8 10l3.6-3.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.2 3.6l7 4.4-7 4.4z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.5 4.2h4.1l1.2 1.7h5.7v7.1H2.5z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.8v7.2M5.2 7.4L8 10.2l2.8-2.8M3.2 12.8h9.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 11-1.5-3.5"/><path d="M13.2 2.8v3.4h-3.4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2.4h5l3 3v8.2H4z"/><path d="M9 2.4v3h3"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 16 16"><path d="M8 2.2l4.6 4.9a5.1 5.1 0 11-9.2 0z"/></symbol>
+</svg>
+
+<header class="masthead">
+  <a class="brand" href="#" onclick="return false">
+    <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.9"/><path d="M13 13l4.2 4.2"/></svg>
+    <span class="wordmark">NetLens</span>
+    <span class="tagline" data-i18n="app.tagline">本地流量分析</span>
+  </a>
   <div class="spacer"></div>
-  <select class="lang" id="langSelect" title="Language">
-    <option value="zh">中文</option>
-    <option value="en">English</option>
-    <option value="ja">日本語</option>
-    <option value="ko">한국어</option>
-    <option value="pt">Português</option>
-  </select>
-  <button class="btn icon" id="btnTheme" title="Theme">☾</button>
-  <button class="btn" id="btnRecapture" style="display:none" data-i18n="btn.recapture">重新抓包</button>
-  <button class="btn" id="btnOpen" data-i18n="btn.open">打开抓包文件</button>
-  <div style="position:relative">
-    <button class="btn" id="btnExport" data-i18n="btn.export">导出 ▾</button>
-    <div id="exportMenu" class="hidden" style="position:absolute;right:0;top:38px;background:var(--card);
-      border:1px solid var(--line);border-radius:10px;padding:6px;min-width:170px;z-index:30;box-shadow:var(--shadow)">
-      <button class="btn" data-export="md" style="display:block;width:100%;text-align:left;border:none;background:none" data-i18n="export.md">Markdown 报告</button>
-      <button class="btn" data-export="csv" style="display:block;width:100%;text-align:left;border:none;background:none" data-i18n="export.csv">连接明细 CSV</button>
-      <button class="btn" data-export="json" style="display:block;width:100%;text-align:left;border:none;background:none" data-i18n="export.json">JSON 数据</button>
+  <div class="tools">
+    <label class="sr" for="langSelect" data-i18n="lang.label">语言</label>
+    <select class="lang" id="langSelect" title="Language">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="pt">Português</option>
+    </select>
+    <button class="btn icon themeBtn" id="btnTheme" type="button" title="Theme">
+      <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <span class="sr">Theme</span>
+    </button>
+    <button class="btn" id="btnRecapture" type="button" style="display:none" data-i18n-aria="btn.recapture">
+      <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>
+      <span class="label" data-i18n="btn.recapture">重新抓包</span>
+    </button>
+    <button class="btn" id="btnOpen" type="button" data-i18n-aria="btn.open">
+      <svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>
+      <span class="label" data-i18n="btn.open">打开抓包文件</span>
+    </button>
+    <div class="menuWrap">
+      <button class="btn" id="btnExport" type="button" data-i18n-aria="btn.export">
+        <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="label" data-i18n="btn.export">导出</span>
+      </button>
+      <div id="exportMenu" class="menu hidden">
+        <button type="button" data-export="md"><span data-i18n="export.md">Markdown 报告</span></button>
+        <button type="button" data-export="csv"><span data-i18n="export.csv">连接明细 CSV</span></button>
+        <button type="button" data-export="json"><span data-i18n="export.json">JSON 数据</span></button>
+      </div>
     </div>
   </div>
 </header>
 
 <main>
-  <section id="dropZone">
-    <div class="hero">
+  <section id="dropZone" class="welcome">
+    <div class="welcomeHead">
       <h1 data-i18n="hero.title">看看你的电脑，正在偷偷上传什么</h1>
       <p data-i18n="hero.sub1">抓 3 分钟网络流量，逐条列出每个程序连了谁、传了多少，</p>
       <p data-i18n="hero.sub2">并自动检查 PCDN 偷跑、后台偷偷上传、被公网扫描等异常。</p>
     </div>
 
-    <div class="starters">
-      <div class="starter">
-        <div class="n" data-i18n="w1.tag">方式一</div>
-        <b data-i18n="w1.title">直接抓包（推荐）</b>
-        <p data-i18n="w1.desc">自动抓 3 分钟，抓完跳到结果页。需要管理员权限，会弹一次 UAC。</p>
-        <button class="btn primary" id="btnStartCapture" data-i18n="w1.btn">开始抓包</button>
+    <div>
+      <div class="actions">
+        <div class="action">
+          <div>
+            <b data-i18n="w1.title">直接抓包（推荐）</b>
+            <p data-i18n="w1.desc">自动抓 3 分钟，抓完跳到结果页。需要管理员权限，会弹一次 UAC。</p>
+          </div>
+          <button class="btn primary" id="btnStartCapture" type="button">
+            <svg class="i" aria-hidden="true"><use href="#i-play"/></svg>
+            <span data-i18n="w1.btn">开始抓包</span>
+          </button>
+        </div>
+        <div class="action">
+          <div>
+            <b data-i18n="w2.title">打开已有文件</b>
+            <p data-i18n="w2.desc">用 Wireshark / tcpdump 抓的 pcapng、pcap 也能分析。</p>
+          </div>
+          <button class="btn" id="btnPick2" type="button">
+            <svg class="i" aria-hidden="true"><use href="#i-file"/></svg>
+            <span data-i18n="w2.btn">选择文件</span>
+          </button>
+        </div>
+        <div class="action">
+          <div>
+            <b data-i18n="w3.title">先看示例报告</b>
+            <p data-i18n="w3.desc">不想抓包？点开一份示例，先看看这个工具能给出什么结论。</p>
+          </div>
+          <button class="btn" id="btnDemo2" type="button">
+            <span data-i18n="w3.btn">查看示例</span>
+          </button>
+        </div>
       </div>
-      <div class="starter">
-        <div class="n" data-i18n="w2.tag">方式二</div>
-        <b data-i18n="w2.title">打开已有文件</b>
-        <p data-i18n="w2.desc">用 Wireshark / tcpdump 抓的 pcapng、pcap 也能分析。</p>
-        <button class="btn" id="btnPick2" data-i18n="w2.btn">选择文件</button>
-      </div>
-      <div class="starter">
-        <div class="n" data-i18n="w3.tag">方式三</div>
-        <b data-i18n="w3.title">先看示例报告</b>
-        <p data-i18n="w3.desc">不想抓包？点开一份示例，先看看这个工具能给出什么结论。</p>
-        <button class="btn" id="btnDemo2" data-i18n="w3.btn">查看示例</button>
-      </div>
-    </div>
 
-    <div class="dropzone" id="droparea">
-      <div data-i18n="drop.hint">也可以把抓包文件直接拖到这里 · 全程在本机分析，不上传任何数据</div>
-      <div class="hintline hidden" id="captureHint" data-i18n="drop.captureHint">当前是"直接打开网页"模式，无法抓包。要抓包请双击 NetLens.cmd 启动。</div>
+      <div class="dropzone" id="droparea">
+        <svg class="i" aria-hidden="true"><use href="#i-drop"/></svg>
+        <div>
+          <div data-i18n="drop.hint">也可以把抓包文件直接拖到这里 · 全程在本机分析，不上传任何数据</div>
+          <div class="hintline hidden" id="captureHint" data-i18n="drop.captureHint">当前是"直接打开网页"模式，无法抓包。要抓包请双击 NetLens.cmd 启动。</div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="result" class="hidden">
-    <div class="filebar">
+    <div class="runbar">
       <span id="fileInfo"></span>
-      <span class="spacer" style="flex:1"></span>
-      <span class="stat-inline" id="localIpsLine"></span>
+      <span class="divider"></span>
+      <span id="localIpsLine"></span>
     </div>
     <div id="warnBox"></div>
+
     <div id="verdict" class="verdict ok">
-      <div class="icon">✓</div>
-      <div><div class="t"></div><div class="d"></div></div>
+      <div class="stamp"><span class="stamp-label">PASS</span></div>
+      <div class="say">
+        <div class="t"></div>
+        <div class="d"></div>
+      </div>
     </div>
 
-    <div class="cards grid" id="summaryCards"></div>
+    <div class="cards" id="summaryCards"></div>
 
-    <div class="tabs" id="tabs">
-      <div class="tab active" data-tab="overview" data-i18n="tab.overview">总览</div>
-      <div class="tab" data-tab="checks" data-i18n="tab.checks">异常判定</div>
-      <div class="tab" data-tab="procs" data-i18n="tab.procs">进程</div>
-      <div class="tab" data-tab="remotes" data-i18n="tab.remotes">远端 IP</div>
-      <div class="tab" data-tab="domains" data-i18n="tab.domains">域名</div>
-      <div class="tab" data-tab="flows" data-i18n="tab.flows">连接明细</div>
-      <div class="tab" data-tab="history" data-i18n="tab.history">历史</div>
-      <div class="tab" data-tab="help" data-i18n="tab.help">使用说明</div>
-      <div class="tab" data-tab="settings" data-i18n="tab.settings">设置</div>
-    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" type="button" data-tab="overview"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span data-i18n="tab.overview">总览</span></button>
+      <button class="tab" type="button" data-tab="checks"><svg class="i" aria-hidden="true"><use href="#i-checks"/></svg><span data-i18n="tab.checks">异常判定</span></button>
+      <button class="tab" type="button" data-tab="procs"><svg class="i" aria-hidden="true"><use href="#i-procs"/></svg><span data-i18n="tab.procs">进程</span></button>
+      <button class="tab" type="button" data-tab="remotes"><svg class="i" aria-hidden="true"><use href="#i-remotes"/></svg><span data-i18n="tab.remotes">远端 IP</span></button>
+      <button class="tab" type="button" data-tab="domains"><svg class="i" aria-hidden="true"><use href="#i-domains"/></svg><span data-i18n="tab.domains">域名</span></button>
+      <button class="tab" type="button" data-tab="flows"><svg class="i" aria-hidden="true"><use href="#i-flows"/></svg><span data-i18n="tab.flows">连接明细</span></button>
+      <button class="tab" type="button" data-tab="history"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="tab.history">历史</span></button>
+      <button class="tab" type="button" data-tab="help"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="tab.help">使用说明</span></button>
+      <button class="tab" type="button" data-tab="settings"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span data-i18n="tab.settings">设置</span></button>
+    </nav>
 
     <div id="tab-overview">
-      <div class="chartwrap" id="chartWrap">
+      <section class="chartwrap" id="chartWrap">
         <div class="head">
           <h3 style="margin:0" data-i18n="ov.chart">流量时间线</h3>
           <div class="legend">
-            <span><i style="background:var(--accent)"></i><span data-i18n="legend.down">下行（左轴）</span></span>
-            <span><i style="background:var(--up-line)"></i><span data-i18n="legend.up">上行（右轴）</span></span>
+            <span><i style="background:var(--down)"></i><span data-i18n="legend.down">下行（左轴）</span></span>
+            <span><i style="background:var(--up)"></i><span data-i18n="legend.up">上行（右轴）</span></span>
             <span class="dim" id="chartHint"></span>
           </div>
         </div>
-        <canvas id="chart" height="230"></canvas>
+        <canvas id="chart" height="230" role="img" data-i18n-aria="ov.chart"></canvas>
         <div class="chartTip" id="chartTip">
           <div class="t"></div>
           <div class="r"><span data-i18n="legend.downShort">下行</span><b class="down"></b></div>
           <div class="r"><span data-i18n="legend.upShort">上行</span><b class="up"></b></div>
         </div>
         <p class="dim small" style="margin:2px 0 8px" data-i18n="ov.chartHint">横轴是抓包内的秒数；把鼠标移到曲线上，数值会跟着指针走。</p>
-      </div>
-      <div class="panel" id="seriesWrap" style="display:none;margin-bottom:16px">
+      </section>
+
+      <section class="panel" id="seriesWrap" style="display:none;margin-bottom:44px">
         <h3 data-i18n="series.title">每次采样的结果</h3>
         <div class="body" style="max-height:340px"><table id="tblSeries"></table></div>
-        <p class="dim small" style="margin:8px 0 0" data-i18n="series.note">同一个程序出现次数越多、单次上传越大，越值得怀疑。</p>
-      </div>
+        <p class="dim small" style="margin:10px 0 0" data-i18n="series.note">同一个程序出现次数越多、单次上传越大，越值得怀疑。</p>
+      </section>
+
       <div class="split">
-        <div class="panel">
+        <section class="panel">
           <h3 data-i18n="ov.topUp">上传最多的连接</h3>
           <div class="body"><table id="tblTopUp"></table></div>
-        </div>
-        <div class="panel">
+        </section>
+        <section class="panel">
           <h3 data-i18n="ov.topDown">下载最多的远端</h3>
           <div class="body"><table id="tblTopDown"></table></div>
-        </div>
+        </section>
       </div>
     </div>
 
     <div id="tab-checks" class="hidden">
-      <p class="muted small" style="margin:0 0 12px;line-height:1.8" data-i18n="checks.intro">
+      <p class="muted small" style="margin:0 0 6px;line-height:1.8;max-width:72ch" data-i18n="checks.intro">
         下面 7 项是常见"不正常流量"的特征。绿色 = 没有触发；黄色 = 出现了该类特征，需要你自己判断是不是正常业务。
       </p>
-      <div class="grid checks" id="checkCards"></div>
+      <div class="checks" id="checkCards"></div>
       <footer data-i18n="checks.footer">判定阈值说明。</footer>
     </div>
 
     <div id="tab-procs" class="hidden">
-      <p class="muted small" style="margin:0 0 10px" data-i18n="procs.intro">按程序汇总：谁传了多少、连了几个远端。</p>
+      <p class="muted small" style="margin:0 0 14px" data-i18n="procs.intro">按程序汇总：谁传了多少、连了几个远端。</p>
       <div class="panel"><div class="body"><table id="tblProcs"></table></div></div>
     </div>
 
     <div id="tab-remotes" class="hidden">
-      <p class="muted small" style="margin:0 0 10px" data-i18n="remotes.intro">按远端 IP 汇总：你的流量都发到了哪些服务器。</p>
+      <p class="muted small" style="margin:0 0 14px" data-i18n="remotes.intro">按远端 IP 汇总：你的流量都发到了哪些服务器。</p>
       <div class="panel"><div class="body"><table id="tblRemotes"></table></div></div>
     </div>
 
     <div id="tab-domains" class="hidden">
-      <p class="muted small" style="margin:0 0 10px" data-i18n="domains.intro">从 TLS SNI / DNS / HTTP Host 还原出的域名（HTTPS 正文加密，仅供参考）。</p>
+      <p class="muted small" style="margin:0 0 14px" data-i18n="domains.intro">从 TLS SNI / DNS / HTTP Host 还原出的域名（HTTPS 正文加密，仅供参考）。</p>
       <div class="panel"><div class="body"><table id="tblDomains"></table></div></div>
     </div>
 
     <div id="tab-flows" class="hidden">
-      <div class="row" style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:14px">
         <input class="text" id="flowFilter" data-i18n-ph="flows.filter" placeholder="过滤：进程 / IP / 端口 / 域名" style="max-width:340px">
         <span class="stat-inline" id="flowCountLine"></span>
       </div>
@@ -351,8 +546,11 @@
     </div>
 
     <div id="tab-history" class="hidden">
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn" id="btnHistRefresh" data-i18n="history.refresh">刷新</button>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn" id="btnHistRefresh" type="button">
+          <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span data-i18n="history.refresh">刷新</span>
+        </button>
         <span class="stat-inline" id="histCount"></span>
       </div>
       <div class="panel"><div class="body" style="max-height:560px"><table id="tblHistory"></table></div></div>
@@ -364,23 +562,22 @@
       <div class="panel">
         <h3 data-i18n="settings.cap.title">抓包设置</h3>
         <p class="muted small" data-i18n="settings.cap.desc">下面两个值会作为"开始抓包"弹窗的默认选项。</p>
-        <div class="row" style="margin-top:10px">
+        <div class="row" style="margin-top:12px">
           <span class="dim small" data-i18n="settings.cap.duration">默认时长</span>
           <select class="lang" id="defDur"></select>
           <span class="dim small" data-i18n="settings.cap.times">抽采次数</span>
           <select class="lang" id="defTimes"></select>
         </div>
-        <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+        <hr style="border:none;border-top:1px solid var(--rule);margin:22px 0">
         <h3 data-i18n="settings.ips.title">本机 IP</h3>
         <p class="muted small" data-i18n="settings.ips.desc">用于区分上下行。留空则自动推断；可填多个，逗号分隔。</p>
-        <input class="text" id="ipsInput" placeholder="192.168.1.10, 10.0.0.5">
-        <p style="margin-top:10px">
-          <button class="btn" id="btnReanalyze" data-i18n="settings.ips.btn">用这些 IP 重新分析</button>
-          <span class="dim small" data-i18n="settings.ips.note">（需要重新拖入文件才生效）</span>
+        <input class="text" id="ipsInput" placeholder="192.168.1.10, 10.0.0.5" style="max-width:420px">
+        <p style="margin-top:12px">
+          <button class="btn" id="btnReanalyze" type="button" data-i18n="settings.ips.btn">用这些 IP 重新分析</button>
         </p>
-        <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+        <hr style="border:none;border-top:1px solid var(--rule);margin:22px 0">
         <h3 data-i18n="settings.about.title">关于</h3>
-        <p class="muted small" style="line-height:1.9" id="aboutBody"></p>
+        <p class="muted small" style="line-height:1.9;max-width:80ch" id="aboutBody"></p>
       </div>
     </div>
   </section>
@@ -393,26 +590,31 @@
         <div class="ttl" data-i18n="cap.title">选择抓包方式</div>
         <div class="sub" data-i18n="cap.sub">抓包时长越长，越容易发现"偶尔才跑"的后台上传</div>
       </div>
-      <div class="spacer" style="flex:1"></div>
+      <div class="spacer"></div>
       <select class="lang" id="modalLang">
         <option value="zh">中文</option><option value="en">English</option>
         <option value="ja">日本語</option><option value="ko">한국어</option><option value="pt">Português</option>
       </select>
-      <button class="btn icon" id="modalTheme" title="Theme">☾</button>
-      <button class="btn icon" id="modalClose" title="Close">✕</button>
+      <button class="btn icon themeBtn" id="modalTheme" type="button" title="Theme">
+        <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="btn icon" id="modalClose" type="button" title="Close">
+        <svg class="i" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
     </div>
     <div class="modalBody">
       <div class="seg" id="modeSeg">
-        <button class="segBtn active" data-mode="single" data-i18n="cap.single">单次抓包</button>
-        <button class="segBtn" data-mode="series" data-i18n="cap.series">定时抽采</button>
+        <button class="segBtn active" type="button" data-mode="single" data-i18n="cap.single">单次抓包</button>
+        <button class="segBtn" type="button" data-mode="series" data-i18n="cap.series">定时抽采</button>
       </div>
 
       <div id="singlePane">
         <div class="opts" id="durOpts">
-          <button class="opt" data-sec="60">1 <small data-i18n="cap.minutes">分钟</small></button>
-          <button class="opt active" data-sec="180">3 <small data-i18n="cap.minutes">分钟</small></button>
-          <button class="opt" data-sec="600">10 <small data-i18n="cap.minutes">分钟</small></button>
-          <button class="opt" data-sec="1800">30 <small data-i18n="cap.minutes">分钟</small></button>
+          <button class="opt" type="button" data-sec="60">1 <small data-i18n="cap.minutes">分钟</small></button>
+          <button class="opt active" type="button" data-sec="180">3 <small data-i18n="cap.minutes">分钟</small></button>
+          <button class="opt" type="button" data-sec="600">10 <small data-i18n="cap.minutes">分钟</small></button>
+          <button class="opt" type="button" data-sec="1800">30 <small data-i18n="cap.minutes">分钟</small></button>
         </div>
         <div class="customRow">
           <span data-i18n="cap.custom">自定义</span>
@@ -423,10 +625,10 @@
       </div>
 
       <div id="seriesPane" class="hidden">
-        <div class="opts" id="timesOpts">
-          <button class="opt" data-times="6">6 <small data-i18n="cap.timesHint">次</small></button>
-          <button class="opt active" data-times="12">12 <small data-i18n="cap.timesHint">次</small></button>
-          <button class="opt" data-times="24">24 <small data-i18n="cap.timesHint">次</small></button>
+        <div class="opts" id="timesOpts" style="grid-template-columns:repeat(3,1fr)">
+          <button class="opt" type="button" data-times="6">6 <small data-i18n="cap.timesHint">次</small></button>
+          <button class="opt active" type="button" data-times="12">12 <small data-i18n="cap.timesHint">次</small></button>
+          <button class="opt" type="button" data-times="24">24 <small data-i18n="cap.timesHint">次</small></button>
         </div>
         <div class="hintline2" data-i18n="cap.seriesHint">每隔一段时间抓一小段，连续多次。</div>
       </div>
@@ -435,15 +637,15 @@
     </div>
     <div class="modalFoot">
       <span class="dim small" id="capSummary"></span>
-      <div class="spacer" style="flex:1"></div>
-      <button class="btn" id="capCancel" data-i18n="btn.cancel">取消</button>
-      <button class="btn primary" id="capStart" data-i18n="cap.startBtn">开始抓包</button>
+      <div class="spacer"></div>
+      <button class="btn" id="capCancel" type="button" data-i18n="btn.cancel">取消</button>
+      <button class="btn primary" id="capStart" type="button" data-i18n="cap.startBtn">开始抓包</button>
     </div>
   </div>
 </div>
 
 <div class="overlay" id="overlay">
-  <div class="spinner"></div>
+  <div class="scan" aria-hidden="true"></div>
   <div id="overlayText"></div>
 </div>
 <div class="toast" id="toast"></div>

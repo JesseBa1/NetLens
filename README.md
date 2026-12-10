@@ -283,7 +283,8 @@ NetLens\
 │  ├─ index.html      界面
 │  ├─ app.js          渲染、图表、抓包设置、导出
 │  ├─ core.js         pcap/pcapng 解析 + 流量分析 + 多次采样合并（浏览器/Node 通用）
-│  └─ i18n.js         中/英/日/韩/葡 文案
+│  ├─ i18n.js         中/英/日/韩/葡 文案
+│  └─ fonts/          IBM Plex Sans / Mono（OFL 许可）
 ├─ screenshot.png             界面截图
 ├─ screenshot-dialog.png      抓包设置截图
 ├─ captures\          抓包结果（已 gitignore）

@@ -73,14 +73,21 @@
   /* ---------- theme & language ---------- */
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    $('btnTheme').textContent = state.theme === 'light' ? '☾' : '☀';
-    $('btnTheme').title = state.theme === 'light' ? 'Dark theme' : 'Light theme';
+    var dark = state.theme === 'dark';
+    ['btnTheme', 'modalTheme'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.classList.toggle('is-dark', dark);
+    });
+    var b = $('btnTheme');
+    if (b) b.title = dark ? 'Light theme' : 'Dark theme';
   }
   function applyStatic() {
     document.documentElement.lang = LOCALES[state.lang] || 'en';
     document.title = t('app.title');
     var nodes = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    var aria = document.querySelectorAll('[data-i18n-aria]');
+    for (var j = 0; j < aria.length; j++) aria[j].setAttribute('aria-label', t(aria[j].getAttribute('data-i18n-aria')));
     var ph = document.querySelectorAll('[data-i18n-ph]');
     for (var j = 0; j < ph.length; j++) ph[j].placeholder = t(ph[j].getAttribute('data-i18n-ph'));
     $('langSelect').value = state.lang;
@@ -228,7 +235,6 @@
 
   function updateDialog() {
     $('modalLang').value = state.lang;
-    $('modalTheme').textContent = state.theme === 'light' ? '☾' : '☀';
     Array.prototype.forEach.call(document.querySelectorAll('#modeSeg .segBtn'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-mode') === state.capMode);
     });
@@ -275,12 +281,12 @@
   }
 
   /* ---------- loading from the local service ---------- */
-  function loadFromServer() {
+  function loadFromServer(silent) {
     overlay(true, t('overlay.connecting'));
     fetch('/api/latest').then(function (r) { return r.json(); }).then(function (meta) {
       if (!meta || (!meta.capture && !meta.samples)) {
         overlay(false);
-        if (!state.result) toast(t('toast.captureEmpty'));
+        if (!state.result && !silent) toast(t('toast.captureEmpty'));
         return;
       }
       state.localIps = meta.localIps || [];
@@ -370,6 +376,7 @@
     var r = state.result;
     $('dropZone').classList.add('hidden');
     $('result').classList.remove('hidden');
+    if (isServed()) $('btnRecapture').style.display = '';
     var name = state.isDemo ? t('demo.name') : state.fileName;
     if (state.mode === 'series') {
       $('fileInfo').innerHTML = '<b>' + esc(name) + '</b> · ' +
@@ -408,6 +415,7 @@
     renderVerdict();
     renderCards();
     renderChart();
+    if (isServed() && state.history) renderHistory();
     renderTopTables();
     renderChecks();
     renderProcs();
@@ -428,15 +436,15 @@
     var series = state.mode === 'series';
     var sc = state.result.meta.sampleCount || 0;
     var el = $('verdict');
-    var icon = el.querySelector('.icon'), title = el.querySelector('.t'), desc = el.querySelector('.d');
+    var stamp = el.querySelector('.stamp-label'), title = el.querySelector('.t'), desc = el.querySelector('.d');
     if (!failed.length) {
       el.className = 'verdict ok';
-      icon.textContent = '✓';
+      stamp.textContent = t('stamp.pass');
       title.textContent = series ? t('verdict.series.ok.title', { n: sc }) : t('verdict.ok.title');
       desc.textContent = series ? t('verdict.series.ok.desc') : t('verdict.ok.desc');
     } else if (failed.length === 1) {
       el.className = 'verdict warn';
-      icon.textContent = '!';
+      stamp.textContent = t('stamp.check');
       title.textContent = series
         ? t('verdict.series.warn.title', { n: sc, label: checkLabel(failed[0].id) })
         : t('verdict.warn.title', { label: checkLabel(failed[0].id) });
@@ -445,10 +453,13 @@
         : t('verdict.warn.desc', { value: checkValue(failed[0]) });
     } else {
       el.className = 'verdict bad';
-      icon.textContent = '!';
+      stamp.textContent = t('stamp.alert');
       title.textContent = t('verdict.bad.title', { n: failed.length });
       desc.textContent = t('verdict.bad.desc', { list: failed.map(function (c) { return checkLabel(c.id); }).join(', ') });
     }
+    el.classList.remove('reveal');
+    void el.offsetWidth;
+    el.classList.add('reveal');
   }
 
   function renderCards() {
@@ -471,7 +482,7 @@
     }
     $('summaryCards').innerHTML = cards.map(function (x) {
       return '<div class="card"><div class="k">' + esc(x.k) +
-        (x.tip ? '<span class="i" title="' + esc(x.tip) + '">?</span>' : '') +
+        (x.tip ? '<span class="i" title="' + esc(x.tip) + '">i</span>' : '') +
         '</div><div class="v ' + (x.c || '') + '">' + x.v +
         '</div><div class="s">' + esc(x.s) + '</div></div>';
     }).join('');
@@ -823,7 +834,7 @@
     var accent = cssVar('--accent'), warn = cssVar('--up-line');
     var lineCol = cssVar('--line'), dim = cssVar('--dim'), textCol = cssVar('--muted');
 
-    ctx.font = '11px Consolas,monospace';
+    ctx.font = '11px "Plex Mono", Consolas, monospace';
     for (var gi = 0; gi <= 4; gi++) {
       var y = g.padT + g.ih * gi / 4;
       ctx.strokeStyle = lineCol; ctx.lineWidth = 1;
@@ -847,7 +858,7 @@
     ctx.lineTo(g.xOf(n - 1), g.padT + g.ih);
     ctx.lineTo(g.xOf(0), g.padT + g.ih);
     ctx.closePath();
-    ctx.globalAlpha = 0.13; ctx.fillStyle = accent; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = cssVar('--chart-fill') || accent; ctx.fill();
 
     ctx.beginPath();
     for (var i2 = 0; i2 < n; i2++) {
@@ -1067,7 +1078,6 @@
     });
 
     if (served) {
-      $('btnRecapture').style.display = '';
       $('btnRecapture').onclick = function () { openCaptureDialog(); };
       $('btnStartCapture').onclick = function (e) { e.stopPropagation(); openCaptureDialog(); };
     } else {
@@ -1176,7 +1186,7 @@
     state.initialTab = params.get('tab');
     if (params.get('dialog') === '1') { updateDialog(); $('capModal').classList.add('show'); }
     if (params.get('demo') === '1') demo();
-    else if (served) loadFromServer();
+    else if (served) loadFromServer(true);
   }
 
   document.addEventListener('DOMContentLoaded', init);
