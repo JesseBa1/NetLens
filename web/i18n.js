@@ -21,8 +21,8 @@
     'w2.desc': '用 Wireshark / tcpdump 抓的 pcapng、pcap 也能分析。', 'w2.btn': '选择文件',
     'w3.tag': '方式三', 'w3.title': '先看示例报告',
     'w3.desc': '不想抓包？点开一份示例，先看看这个工具能给出什么结论。', 'w3.btn': '查看示例',
-    'drop.hint': '也可以把抓包文件直接拖到这里 · 全程在本机分析，不上传任何数据',
-    'drop.captureHint': '当前是「直接打开网页」模式，无法抓包。要抓包请双击 NetLens.cmd 启动。',
+    'drop.hint': '拖入抓包文件',
+    'drop.captureHint': '需要从 NetLens.cmd 启动',
 
     'card.up': '上行', 'card.up.sub': '发出去的数据 · {mbps} Mbps',
     'card.up.tip': '本机发出的全部 IP 包，等于「上传总量」。',
@@ -160,8 +160,8 @@
       '<h2>三步用起来</h2><div class="steps">' +
       '<div class="step"><div class="num">1</div><div class="txt"><b>抓包</b> —— 双击 <code>NetLens.cmd</code>，UAC 点「是」，等 3 分钟。' +
       '<small>不用装 Wireshark，用的是 Windows 自带的 pktmon。</small></div></div>' +
-      '<div class="step"><div class="num">2</div><div class="txt"><b>看结论</b> —— 顶部横幅直接告诉你有没有异常上传。' +
-      '<small>绿色 = 没发现；黄色 = 出现了值得注意的特征，点「异常判定」看详情。</small></div></div>' +
+      '<div class="step"><div class="num">2</div><div class="txt"><b>看结论</b> —— 页面顶部直接给出结论。' +
+      '<small>没有异常时只有一句话；出现特征时点「异常判定」看详情。</small></div></div>' +
       '<div class="step"><div class="num">3</div><div class="txt"><b>看细节</b> —— 「进程」页看谁传得多，「连接明细」页看每一条连接。' +
       '<small>每次抓完会自动存进「历史」，之后随时可以回看。也可以导出成 Markdown / CSV 存档。</small></div></div></div>' +
       '<h2>这些数字是什么意思</h2><ul>' +
@@ -201,8 +201,8 @@
     'w2.desc': 'Analyze .pcapng / .pcap captured by Wireshark or tcpdump.', 'w2.btn': 'Choose file',
     'w3.tag': 'OPTION 3', 'w3.title': 'See a sample report',
     'w3.desc': 'No capture needed — open a sample and see what the tool reports.', 'w3.btn': 'View sample',
-    'drop.hint': 'You can also drag a capture file here · everything is analyzed locally, nothing is uploaded',
-    'drop.captureHint': 'This page was opened as a file, so capturing is unavailable. Launch NetLens.cmd to capture.',
+    'drop.hint': 'Drop a capture file',
+    'drop.captureHint': 'Launch NetLens.cmd to capture',
 
     'card.up': 'Upload', 'card.up.sub': 'data sent · {mbps} Mbps',
     'card.up.tip': 'All IP packets sent by this PC — the total upload.',
@@ -340,8 +340,8 @@
       '<h2>Three steps</h2><div class="steps">' +
       '<div class="step"><div class="num">1</div><div class="txt"><b>Capture</b> — double-click <code>NetLens.cmd</code>, accept the UAC prompt, wait 3 minutes.' +
       '<small>No Wireshark needed — it uses the built-in Windows pktmon.</small></div></div>' +
-      '<div class="step"><div class="num">2</div><div class="txt"><b>Read the verdict</b> — the banner at the top tells you whether anything looked wrong.' +
-      '<small>Green = nothing found; amber = a pattern appeared, open "Checks" for details.</small></div></div>' +
+      '<div class="step"><div class="num">2</div><div class="txt"><b>Read the verdict</b> — the page states the verdict directly.' +
+      '<small>Clean runs get one sentence; open "Checks" for details.</small></div></div>' +
       '<div class="step"><div class="num">3</div><div class="txt"><b>Drill down</b> — "Processes" shows who sent the most; "Connections" lists every flow.' +
       '<small>Each run is saved to <b>History</b> automatically — reopen it any time. You can also export as Markdown / CSV / JSON.</small></div></div></div>' +
       '<h2>What the numbers mean</h2><ul>' +
@@ -381,8 +381,8 @@
     'w2.desc': 'Wireshark / tcpdump の .pcapng / .pcap も解析できます。', 'w2.btn': 'ファイルを選択',
     'w3.tag': '方法 3', 'w3.title': 'サンプルを見る',
     'w3.desc': 'キャプチャせずに、サンプルデータで結果を確認できます。', 'w3.btn': 'サンプルを見る',
-    'drop.hint': 'キャプチャファイルをここにドラッグしても OK · 解析はすべて本体内で完結します',
-    'drop.captureHint': 'このページはファイルとして開かれているためキャプチャできません。NetLens.cmd から起動してください。',
+    'drop.hint': 'キャプチャファイルをドロップ',
+    'drop.captureHint': 'キャプチャには NetLens.cmd から起動',
 
     'card.up': 'アップロード', 'card.up.sub': '送信データ · {mbps} Mbps',
     'card.up.tip': 'この PC が送信した全 IP パケット（= アップロード総量）。',
@@ -520,8 +520,8 @@
       '<h2>3 ステップ</h2><div class="steps">' +
       '<div class="step"><div class="num">1</div><div class="txt"><b>キャプチャ</b> — <code>NetLens.cmd</code> をダブルクリックし、UAC を許可して 3 分待ちます。' +
       '<small>Wireshark は不要。Windows 標準の pktmon を使います。</small></div></div>' +
-      '<div class="step"><div class="num">2</div><div class="txt"><b>結論を見る</b> — 上部のバナーが異常の有無を教えてくれます。' +
-      '<small>緑 = 問題なし、黄 = 特徴あり。「チェック」で詳細を確認。</small></div></div>' +
+      '<div class="step"><div class="num">2</div><div class="txt"><b>結論を見る</b> — ページ上部に結論が表示されます。' +
+      '<small>異常がなければ一文だけです。特徴がある場合は「チェック」で確認してください。</small></div></div>' +
       '<div class="step"><div class="num">3</div><div class="txt"><b>詳細を見る</b> — 「プロセス」で送信量の多いアプリ、「接続一覧」で個別の通信。' +
       '<small>各実行は自動で「履歴」に保存され、いつでも開き直せます。Markdown / CSV / JSON でも保存できます。</small></div></div></div>' +
       '<h2>数字の意味</h2><ul>' +
@@ -561,8 +561,8 @@
     'w2.desc': 'Wireshark / tcpdump로 만든 .pcapng / .pcap도 분석합니다.', 'w2.btn': '파일 선택',
     'w3.tag': '방법 3', 'w3.title': '예시 먼저 보기',
     'w3.desc': '캡처 없이 예시 데이터로 결과를 미리 볼 수 있습니다.', 'w3.btn': '예시 보기',
-    'drop.hint': '캡처 파일을 여기로 끌어다 놓아도 됩니다 · 분석은 전부 이 PC에서 수행됩니다',
-    'drop.captureHint': '이 페이지는 파일로 열려 캡처할 수 없습니다. NetLens.cmd로 실행하세요.',
+    'drop.hint': '캡처 파일을 놓으세요',
+    'drop.captureHint': '캡처하려면 NetLens.cmd로 실행',
 
     'card.up': '업로드', 'card.up.sub': '보낸 데이터 · {mbps} Mbps',
     'card.up.tip': '이 PC가 보낸 모든 IP 패킷 = 업로드 총량.',
@@ -700,8 +700,8 @@
       '<h2>3단계 사용법</h2><div class="steps">' +
       '<div class="step"><div class="num">1</div><div class="txt"><b>캡처</b> — <code>NetLens.cmd</code>를 더블클릭하고 UAC를 허용한 뒤 3분 기다립니다.' +
       '<small>Wireshark가 필요 없습니다. Windows 기본 pktmon을 사용합니다.</small></div></div>' +
-      '<div class="step"><div class="num">2</div><div class="txt"><b>결론 확인</b> — 상단 배너가 이상 여부를 알려줍니다.' +
-      '<small>초록 = 문제 없음, 노랑 = 주의. "점검"에서 자세히 확인하세요.</small></div></div>' +
+      '<div class="step"><div class="num">2</div><div class="txt"><b>결론 확인</b> — 페이지 상단에 결론이 표시됩니다.' +
+      '<small>이상이 없으면 한 문장만 표시됩니다. "점검"에서 자세히 확인하세요.</small></div></div>' +
       '<div class="step"><div class="num">3</div><div class="txt"><b>상세 보기</b> — "프로세스"에서 많이 보낸 앱, "연결 목록"에서 개별 연결.' +
       '<small>실행할 때마다 자동으로 「기록」에 저장되어 언제든 다시 볼 수 있습니다. Markdown / CSV / JSON으로도 저장할 수 있습니다.</small></div></div></div>' +
       '<h2>숫자의 의미</h2><ul>' +
@@ -741,8 +741,8 @@
     'w2.desc': 'Analisa .pcapng / .pcap gerados pelo Wireshark ou tcpdump.', 'w2.btn': 'Escolher arquivo',
     'w3.tag': 'OPÇÃO 3', 'w3.title': 'Ver um exemplo',
     'w3.desc': 'Sem capturar: abra um exemplo e veja o tipo de conclusão que a ferramenta dá.', 'w3.btn': 'Ver exemplo',
-    'drop.hint': 'Você também pode arrastar um arquivo de captura para cá · tudo é analisado localmente',
-    'drop.captureHint': 'Esta página foi aberta como arquivo, então não é possível capturar. Use o NetLens.cmd.',
+    'drop.hint': 'Arraste um arquivo de captura',
+    'drop.captureHint': 'Inicie pelo NetLens.cmd para capturar',
 
     'card.up': 'Upload', 'card.up.sub': 'dados enviados · {mbps} Mbps',
     'card.up.tip': 'Todos os pacotes IP enviados por este PC — o total de upload.',
@@ -880,8 +880,8 @@
       '<h2>Três passos</h2><div class="steps">' +
       '<div class="step"><div class="num">1</div><div class="txt"><b>Capturar</b> — clique duas vezes em <code>NetLens.cmd</code>, aceite o UAC e espere 3 minutos.' +
       '<small>Não precisa de Wireshark: usa o pktmon nativo do Windows.</small></div></div>' +
-      '<div class="step"><div class="num">2</div><div class="txt"><b>Ler o veredito</b> — o banner no topo diz se algo pareceu errado.' +
-      '<small>Verde = nada encontrado; âmbar = um padrão apareceu, abra "Verificações".</small></div></div>' +
+      '<div class="step"><div class="num">2</div><div class="txt"><b>Ler o veredito</b> — a página mostra o veredito diretamente.' +
+      '<small>Sem anomalias, aparece só uma frase; abra "Verificações".</small></div></div>' +
       '<div class="step"><div class="num">3</div><div class="txt"><b>Detalhar</b> — "Processos" mostra quem enviou mais; "Conexões" lista cada fluxo.' +
       '<small>Cada execução é salva automaticamente no <b>Histórico</b> — reabra quando quiser. Também pode exportar em Markdown / CSV / JSON.</small></div></div></div>' +
       '<h2>O que os números significam</h2><ul>' +
@@ -1071,8 +1071,8 @@
         '<h2>三步用起来</h2><div class="steps">' +
         '<div class="step"><div class="num">1</div><div class="txt"><b>抓包</b> —— 双击 <code>NetLens.cmd</code>，UAC 点「是」，在打开的页面里点「开始抓包」，选时长（1/3/10/30 分钟或自定义）或「定时抽采」。' +
         '<small>不用装 Wireshark，用的是 Windows 自带的 pktmon；抓包期间正常上网即可。</small></div></div>' +
-        '<div class="step"><div class="num">2</div><div class="txt"><b>看结论</b> —— 顶部横幅直接告诉你有没有异常上传。' +
-        '<small>绿色 = 没发现；黄色 = 出现了值得注意的特征，点「异常判定」看详情。</small></div></div>' +
+        '<div class="step"><div class="num">2</div><div class="txt"><b>看结论</b> —— 页面顶部直接给出结论。' +
+        '<small>没有异常时只有一句话；出现特征时点「异常判定」看详情。</small></div></div>' +
         '<div class="step"><div class="num">3</div><div class="txt"><b>看细节</b> —— 「进程」看谁传得多，「连接明细」看每一条连接；定时抽采还多出「每次采样的结果」和「出现次数」。' +
         '<small>每次抓完会自动存进「历史」，之后随时可以回看。也可以导出成 Markdown / CSV 存档。</small></div></div></div>' +
         '<h2>这些数字是什么意思</h2><ul>' +
@@ -1117,8 +1117,8 @@
         '<h2>Three steps</h2><div class="steps">' +
         '<div class="step"><div class="num">1</div><div class="txt"><b>Capture</b> — double-click <code>NetLens.cmd</code>, accept the UAC prompt, then press “Start capture” and pick a duration (1/3/10/30 min or custom) or “Scheduled samples”.' +
         '<small>No Wireshark needed — it uses the built-in Windows pktmon. Just use the PC normally while it records.</small></div></div>' +
-        '<div class="step"><div class="num">2</div><div class="txt"><b>Read the verdict</b> — the banner at the top tells you whether anything looked wrong.' +
-        '<small>Green = nothing found; amber = a pattern appeared, open “Checks” for details.</small></div></div>' +
+        '<div class="step"><div class="num">2</div><div class="txt"><b>Read the verdict</b> — the page states the verdict directly.' +
+        '<small>Clean runs get one sentence; open “Checks” for details.</small></div></div>' +
         '<div class="step"><div class="num">3</div><div class="txt"><b>Drill down</b> — “Processes” shows who sent the most, “Connections” lists every flow; scheduled samples also add a per-sample table and an “appears in” column.' +
         '<small>Each run is saved to <b>History</b> automatically — reopen it any time. You can also export as Markdown / CSV / JSON.</small></div></div></div>' +
         '<h2>What the numbers mean</h2><ul>' +
@@ -1163,8 +1163,8 @@
         '<h2>3 ステップ</h2><div class="steps">' +
         '<div class="step"><div class="num">1</div><div class="txt"><b>キャプチャ</b> — <code>NetLens.cmd</code> をダブルクリックし UAC を許可、「キャプチャ開始」で長さ（1/3/10/30 分またはカスタム）か「定期サンプリング」を選びます。' +
         '<small>Wireshark は不要。Windows 標準の pktmon を使います。取得中は普通に PC を使ってください。</small></div></div>' +
-        '<div class="step"><div class="num">2</div><div class="txt"><b>結論を見る</b> — 上部のバナーが異常の有無を教えてくれます。' +
-        '<small>緑 = 問題なし、黄 = 特徴あり。「チェック」で詳細を確認。</small></div></div>' +
+        '<div class="step"><div class="num">2</div><div class="txt"><b>結論を見る</b> — ページ上部に結論が表示されます。' +
+        '<small>異常がなければ一文だけです。特徴がある場合は「チェック」で確認してください。</small></div></div>' +
         '<div class="step"><div class="num">3</div><div class="txt"><b>詳細を見る</b> — 「プロセス」で送信量の多いアプリ、「接続一覧」で個別の通信。定期サンプリングでは「各サンプルの結果」と「出現回数」も表示されます。' +
         '<small>各実行は自動で「履歴」に保存され、いつでも開き直せます。Markdown / CSV / JSON でも保存できます。</small></div></div></div>' +
         '<h2>数字の意味</h2><ul>' +
@@ -1209,8 +1209,8 @@
         '<h2>3단계 사용법</h2><div class="steps">' +
         '<div class="step"><div class="num">1</div><div class="txt"><b>캡처</b> — <code>NetLens.cmd</code>를 더블클릭하고 UAC를 허용한 뒤 “캡처 시작”에서 길이(1/3/10/30분 또는 직접 입력)나 “정기 샘플링”을 고릅니다.' +
         '<small>Wireshark가 필요 없습니다. Windows 기본 pktmon을 사용하며, 캡처 중에는 평소처럼 PC를 쓰면 됩니다.</small></div></div>' +
-        '<div class="step"><div class="num">2</div><div class="txt"><b>결론 확인</b> — 상단 배너가 이상 여부를 알려줍니다.' +
-        '<small>초록 = 문제 없음, 노랑 = 주의. “점검”에서 자세히 확인하세요.</small></div></div>' +
+        '<div class="step"><div class="num">2</div><div class="txt"><b>결론 확인</b> — 페이지 상단에 결론이 표시됩니다.' +
+        '<small>이상이 없으면 한 문장만 표시됩니다. “점검”에서 자세히 확인하세요.</small></div></div>' +
         '<div class="step"><div class="num">3</div><div class="txt"><b>상세 보기</b> — “프로세스”에서 많이 보낸 앱, “연결 목록”에서 개별 연결. 정기 샘플링은 “샘플별 결과”와 “나타난 횟수”도 보여줍니다.' +
         '<small>실행할 때마다 자동으로 「기록」에 저장되어 언제든 다시 볼 수 있습니다. Markdown / CSV / JSON으로도 저장할 수 있습니다.</small></div></div></div>' +
         '<h2>숫자의 의미</h2><ul>' +
@@ -1255,8 +1255,8 @@
         '<h2>Três passos</h2><div class="steps">' +
         '<div class="step"><div class="num">1</div><div class="txt"><b>Capturar</b> — clique duas vezes em <code>NetLens.cmd</code>, aceite o UAC e pressione “Iniciar captura” para escolher a duração (1/3/10/30 min ou personalizada) ou “Amostragem agendada”.' +
         '<small>Não precisa de Wireshark: usa o pktmon nativo do Windows. Use o PC normalmente durante a captura.</small></div></div>' +
-        '<div class="step"><div class="num">2</div><div class="txt"><b>Ler o veredito</b> — o banner no topo diz se algo pareceu errado.' +
-        '<small>Verde = nada encontrado; âmbar = um padrão apareceu, abra “Verificações”.</small></div></div>' +
+        '<div class="step"><div class="num">2</div><div class="txt"><b>Ler o veredito</b> — a página mostra o veredito diretamente.' +
+        '<small>Sem anomalias, aparece só uma frase; abra “Verificações”.</small></div></div>' +
         '<div class="step"><div class="num">3</div><div class="txt"><b>Detalhar</b> — “Processos” mostra quem enviou mais; “Conexões” lista cada fluxo. A amostragem agendada adiciona a tabela por amostra e a coluna “aparece em”.' +
         '<small>Cada execução é salva automaticamente no <b>Histórico</b> — reabra quando quiser. Também pode exportar em Markdown / CSV / JSON.</small></div></div></div>' +
         '<h2>O que os números significam</h2><ul>' +

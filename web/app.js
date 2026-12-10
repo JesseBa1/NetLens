@@ -93,7 +93,6 @@
     $('langSelect').value = state.lang;
     $('helpBody').innerHTML = t('help.html');
     if (document.getElementById('capModal')) updateDialog();
-    $('aboutBody').innerHTML = t('settings.about.body');
   }
   function setLang(lang) {
     if (I18N.langs.indexOf(lang) < 0) lang = 'en';
@@ -377,6 +376,7 @@
     $('dropZone').classList.add('hidden');
     $('result').classList.remove('hidden');
     if (isServed()) $('btnRecapture').style.display = '';
+    $('btnExport').style.display = '';
     var name = state.isDemo ? t('demo.name') : state.fileName;
     if (state.mode === 'series') {
       $('fileInfo').innerHTML = '<b>' + esc(name) + '</b> · ' +
@@ -436,55 +436,38 @@
     var series = state.mode === 'series';
     var sc = state.result.meta.sampleCount || 0;
     var el = $('verdict');
-    var stamp = el.querySelector('.stamp-label'), title = el.querySelector('.t'), desc = el.querySelector('.d');
+    var title = el.querySelector('.t');
     if (!failed.length) {
       el.className = 'verdict ok';
-      stamp.textContent = t('stamp.pass');
       title.textContent = series ? t('verdict.series.ok.title', { n: sc }) : t('verdict.ok.title');
-      desc.textContent = series ? t('verdict.series.ok.desc') : t('verdict.ok.desc');
     } else if (failed.length === 1) {
       el.className = 'verdict warn';
-      stamp.textContent = t('stamp.check');
       title.textContent = series
         ? t('verdict.series.warn.title', { n: sc, label: checkLabel(failed[0].id) })
         : t('verdict.warn.title', { label: checkLabel(failed[0].id) });
-      desc.textContent = series
-        ? t('verdict.series.warn.desc', { value: checkValue(failed[0]) })
-        : t('verdict.warn.desc', { value: checkValue(failed[0]) });
     } else {
       el.className = 'verdict bad';
-      stamp.textContent = t('stamp.alert');
       title.textContent = t('verdict.bad.title', { n: failed.length });
-      desc.textContent = t('verdict.bad.desc', { list: failed.map(function (c) { return checkLabel(c.id); }).join(', ') });
     }
-    el.classList.remove('reveal');
-    void el.offsetWidth;
-    el.classList.add('reveal');
   }
 
   function renderCards() {
     var m = state.result.meta;
     var ratio = m.bytesIn ? (m.bytesOut / m.bytesIn * 100) : 100;
     var cards = [
-      { k: t('card.up'), v: fmtBytes(m.bytesOut), s: t('card.up.sub', { mbps: m.upMbps.toFixed(2) }), c: 'up', tip: t('card.up.tip') },
-      { k: t('card.down'), v: fmtBytes(m.bytesIn), s: t('card.down.sub', { mbps: m.downMbps.toFixed(2) }), c: 'down', tip: t('card.down.tip') },
-      { k: t('card.ratio'), v: ratio.toFixed(1) + '%', s: t('card.ratio.sub', { n: ratio ? (100 / ratio).toFixed(0) : '-' }), c: (ratio > 50 && m.upMbps > 2) ? 'bad' : 'ok', tip: t('card.ratio.tip') },
-      { k: t('card.payload'), v: fmtBytes(m.payloadOut), s: t('card.payload.sub'), tip: t('card.payload.tip') },
-      { k: t('card.peak'), v: m.peakUpMbps + ' Mbps', s: t('card.peak.sub', { down: m.peakDownMbps }), c: m.peakUpMbps > 10 ? 'bad' : 'ok', tip: t('card.peak.tip') },
-      { k: t('card.remotes'), v: fmtNum(m.distinctRemotes), s: t('card.remotes.sub', { packets: fmtNum(m.packets) }), c: '', tip: t('card.remotes.tip') },
-      { k: t('card.duration'), v: fmtDur(m.duration), s: t('card.duration.sub', { dup: fmtNum(m.dupPackets) }), c: '', tip: t('card.duration.tip') }
+      { k: t('card.up'), v: fmtBytes(m.bytesOut), c: 'up' },
+      { k: t('card.down'), v: fmtBytes(m.bytesIn), c: 'down' },
+      { k: t('card.ratio'), v: ratio.toFixed(1) + '%', c: '' },
+      { k: t('card.payload'), v: fmtBytes(m.payloadOut), c: '' },
+      { k: t('card.peak'), v: m.peakUpMbps + ' Mbps', c: '' },
+      { k: t('card.remotes'), v: fmtNum(m.distinctRemotes), c: '' },
+      { k: t('card.duration'), v: fmtDur(m.duration), c: '' }
     ];
     if (state.mode === 'series') {
-      cards.splice(1, 0, {
-        k: t('card.samples'), v: fmtNum(m.sampleCount),
-        s: t('card.samples.sub', { sec: Math.round(m.duration) }), c: '', tip: t('cap.seriesHint')
-      });
+      cards.splice(1, 0, { k: t('card.samples'), v: fmtNum(m.sampleCount), c: '' });
     }
     $('summaryCards').innerHTML = cards.map(function (x) {
-      return '<div class="card"><div class="k">' + esc(x.k) +
-        (x.tip ? '<span class="i" title="' + esc(x.tip) + '">i</span>' : '') +
-        '</div><div class="v ' + (x.c || '') + '">' + x.v +
-        '</div><div class="s">' + esc(x.s) + '</div></div>';
+      return '<div class="card"><div class="k">' + esc(x.k) + '</div><div class="v ' + (x.c || '') + '">' + x.v + '</div></div>';
     }).join('');
   }
 
@@ -505,7 +488,7 @@
       '</th><th class="num">' + esc(t('th.up')) + '</th></tr></thead><tbody>' +
       downs.map(function (x) {
         return '<tr><td class="mono small">' + esc(x.ip) + (x.name ? '<div class="dim small">' + esc(x.name) + '</div>' : '') +
-          '</td><td class="num" style="color:var(--accent)">' + fmtBytes(x.down) + '</td><td class="num">' + fmtBytes(x.up) + '</td></tr>';
+          '</td><td class="num">' + fmtBytes(x.down) + '</td><td class="num">' + fmtBytes(x.up) + '</td></tr>';
       }).join('') + '</tbody>';
   }
 
@@ -552,12 +535,9 @@
     var cs = state.result.checks;
     $('checkCards').innerHTML = cs.map(function (c) {
       var cls = c.pass ? 'ok' : 'warn';
-      return '<div class="check ' + cls + '"><div class="t"><b>' + esc(checkLabel(c.id)) + '</b>' +
-        '<span class="pill ' + cls + '">' + esc(t(c.pass ? 'export.ok' : 'export.warn')) + '</span></div>' +
-        '<div class="val">' + esc(checkValue(c)) + '</div>' +
-        '<div class="why">' + esc(t('check.' + c.id + '.plain')) + '</div>' +
-        '<div class="why">' + esc(checkDetail(c)) + '</div>' +
-        '<div class="thr">' + esc(t('check.' + c.id + '.thr')) + '</div></div>';
+      return '<div class="check ' + cls + '"><span class="label">' + esc(checkLabel(c.id)) + '</span>' +
+        '<span class="val">' + esc(checkValue(c)) + '</span>' +
+        '<span class="status">' + esc(t(c.pass ? 'export.ok' : 'export.warn')) + '</span></div>';
     }).join('');
   }
 
@@ -680,8 +660,8 @@
     } else {
       rows.forEach(function (x) {
         var badge = x.fail
-          ? '<span class="pill warn">' + esc(t('history.warn', { n: x.fail })) + '</span>'
-          : '<span class="pill ok">' + esc(t('history.ok')) + '</span>';
+          ? '<span class="status warn">' + esc(t('history.warn', { n: x.fail })) + '</span>'
+          : '<span class="status">' + esc(t('history.ok')) + '</span>';
         var mode = x.mode === 'series'
           ? t('history.modeSeries', { n: x.samples || 0 })
           : t('history.modeSingle', { s: Math.round(x.duration || 0) });
@@ -692,7 +672,7 @@
           '<td class="num" style="color:var(--warn)">' + fmtBytes(x.up) + '</td>' +
           '<td class="num">' + fmtBytes(x.down) + '</td>' +
           '<td>' + badge + '</td>' +
-          '<td class="num"><button class="btn" data-del="' + esc(x.id) + '">' + esc(t('history.delete')) + '</button></td></tr>';
+          '<td class="num"><button class="actbtn rowact" data-del="' + esc(x.id) + '" aria-label="' + esc(t('history.delete')) + '"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></td></tr>';
       });
     }
     $('tblHistory').innerHTML = html + '</tbody>';
@@ -831,10 +811,10 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, g.w, g.h);
 
-    var accent = cssVar('--accent'), warn = cssVar('--up-line');
+    var accent = cssVar('--chart-down'), warn = cssVar('--chart-up');
     var lineCol = cssVar('--line'), dim = cssVar('--dim'), textCol = cssVar('--muted');
 
-    ctx.font = '11px "Plex Mono", Consolas, monospace';
+    ctx.font = '12px "Geist Mono", Consolas, monospace';
     for (var gi = 0; gi <= 4; gi++) {
       var y = g.padT + g.ih * gi / 4;
       ctx.strokeStyle = lineCol; ctx.lineWidth = 1;
