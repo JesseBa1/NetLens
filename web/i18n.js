@@ -1069,7 +1069,7 @@
       'settings.about.body': 'NetLens 是完全离线的：解析都在本机浏览器里完成，不联网、不上传数据。<br>抓包用 Windows 自带的 pktmon，默认按 1024 字节截断；日志上限 4 GB，超过 20 分钟的抓包会自动降到 512 字节，写满时页面顶部会提示。<br>去重：pktmon 会在多个驱动层重复记录同一个包，按「五元组 + 序号 + 载荷指纹 + 3ms 窗口」合并。<br>进程归属：抓包同时记录 TCP 连接和 UDP 端点（本地端口 → PID），所以串流、PCDN 这类 UDP 流量也能对上程序。<br>统计单位为 IP 包字节（不含以太网帧头）；「载荷」为去掉 TCP/IP 头与纯 ACK 后的应用层字节。',
       'help.html':
         '<h2>三步用起来</h2><div class="steps">' +
-        '<div class="step"><div class="num">1</div><div class="txt"><b>抓包</b> —— 双击 <code>NetLens.cmd</code>，UAC 点「是」，在打开的页面里点「开始抓包」，选时长（1/3/10/30 分钟或自定义）或「定时抽采」。' +
+        '<div class="step"><div class="num">1</div><div class="txt"><b>抓包</b> —— 双击 <code>NetLens.cmd</code>，UAC 点「是」，浏览器会自动打开并开始抓包；想换时长或定时抽采，点「重新抓包」。' +
         '<small>不用装 Wireshark，用的是 Windows 自带的 pktmon；抓包期间正常上网即可。</small></div></div>' +
         '<div class="step"><div class="num">2</div><div class="txt"><b>看结论</b> —— 页面顶部直接给出结论。' +
         '<small>没有异常时只有一句话；出现特征时点「异常判定」看详情。</small></div></div>' +
@@ -1115,7 +1115,7 @@
       'settings.about.body': 'NetLens is fully offline: parsing happens in your browser, nothing is uploaded.<br>It captures with the built-in Windows pktmon, truncated at 1024 bytes; the log limit is 4 GB, captures longer than 20 minutes automatically drop to 512 bytes, and the page warns you if the limit is hit.<br>De-duplication: pktmon records the same frame at several driver layers; NetLens merges them by 5-tuple + sequence + payload fingerprint + 3 ms window.<br>Process attribution also uses UDP endpoints (local port → PID), so streaming and PCDN traffic is matched to its program.<br>Bytes are IP packet bytes (Ethernet headers excluded); “payload” excludes TCP/IP headers and pure ACKs.',
       'help.html':
         '<h2>Three steps</h2><div class="steps">' +
-        '<div class="step"><div class="num">1</div><div class="txt"><b>Capture</b> — double-click <code>NetLens.cmd</code>, accept the UAC prompt, then press “Start capture” and pick a duration (1/3/10/30 min or custom) or “Scheduled samples”.' +
+        '<div class="step"><div class="num">1</div><div class="txt"><b>Capture</b> — double-click <code>NetLens.cmd</code>, accept the UAC prompt; the browser opens and starts capturing automatically. Use “Capture again” to change the duration or schedule samples.' +
         '<small>No Wireshark needed — it uses the built-in Windows pktmon. Just use the PC normally while it records.</small></div></div>' +
         '<div class="step"><div class="num">2</div><div class="txt"><b>Read the verdict</b> — the page states the verdict directly.' +
         '<small>Clean runs get one sentence; open “Checks” for details.</small></div></div>' +
@@ -1161,7 +1161,7 @@
       'settings.about.body': 'NetLens は完全オフラインです。解析はブラウザ内で行われ、どこにも送信しません。<br>キャプチャは Windows 標準の pktmon を使用し、1024 バイトで切り詰めます。ログ上限は 4 GB、20 分を超えるキャプチャは自動的に 512 バイトになり、上限に達するとページ上部で警告します。<br>重複除去：同じパケットを複数のドライバ層が記録するため、5 タプル + シーケンス + ペイロード指紋 + 3ms で統合します。<br>プロセス判定には UDP エンドポイント（ローカルポート → PID）も使い、配信や PCDN の UDP 通信もプログラムに紐づけます。<br>バイト数は IP パケット長（Ethernet ヘッダー除く）。「実データ」は TCP/IP ヘッダーと純粋な ACK を除いた値です。',
       'help.html':
         '<h2>3 ステップ</h2><div class="steps">' +
-        '<div class="step"><div class="num">1</div><div class="txt"><b>キャプチャ</b> — <code>NetLens.cmd</code> をダブルクリックし UAC を許可、「キャプチャ開始」で長さ（1/3/10/30 分またはカスタム）か「定期サンプリング」を選びます。' +
+        '<div class="step"><div class="num">1</div><div class="txt"><b>キャプチャ</b> — <code>NetLens.cmd</code> をダブルクリックし UAC を許可すると、ブラウザが開いて自動でキャプチャが始まります。長さを変えるときは「キャプチャを再度実行」を押してください。' +
         '<small>Wireshark は不要。Windows 標準の pktmon を使います。取得中は普通に PC を使ってください。</small></div></div>' +
         '<div class="step"><div class="num">2</div><div class="txt"><b>結論を見る</b> — ページ上部に結論が表示されます。' +
         '<small>異常がなければ一文だけです。特徴がある場合は「チェック」で確認してください。</small></div></div>' +
@@ -1207,7 +1207,7 @@
       'settings.about.body': 'NetLens는 완전 오프라인입니다. 분석은 브라우저에서 수행되며 아무것도 전송하지 않습니다.<br>Windows 기본 pktmon으로 캡처하며 1024바이트에서 자릅니다. 로그 한도는 4GB이고, 20분 넘는 캡처는 자동으로 512바이트가 되며 한도에 닿으면 페이지 상단에 경고합니다.<br>중복 제거: 같은 패킷을 여러 드라이버 계층이 기록하므로 5-튜플 + 시퀀스 + 페이로드 지문 + 3ms로 병합합니다.<br>프로세스 판별에는 UDP 엔드포인트(로컬 포트 → PID)도 사용해 스트리밍/PCDN UDP 트래픽도 프로그램에 연결합니다.<br>바이트는 IP 패킷 길이(이더넷 헤더 제외), “실데이터”는 TCP/IP 헤더와 순수 ACK를 제외한 값입니다.',
       'help.html':
         '<h2>3단계 사용법</h2><div class="steps">' +
-        '<div class="step"><div class="num">1</div><div class="txt"><b>캡처</b> — <code>NetLens.cmd</code>를 더블클릭하고 UAC를 허용한 뒤 “캡처 시작”에서 길이(1/3/10/30분 또는 직접 입력)나 “정기 샘플링”을 고릅니다.' +
+        '<div class="step"><div class="num">1</div><div class="txt"><b>캡처</b> — <code>NetLens.cmd</code>를 더블클릭하고 UAC를 허용하면 브라우저가 열리고 자동으로 캡처가 시작됩니다. 길이를 바꾸려면 “다시 캡처”를 누르세요.' +
         '<small>Wireshark가 필요 없습니다. Windows 기본 pktmon을 사용하며, 캡처 중에는 평소처럼 PC를 쓰면 됩니다.</small></div></div>' +
         '<div class="step"><div class="num">2</div><div class="txt"><b>결론 확인</b> — 페이지 상단에 결론이 표시됩니다.' +
         '<small>이상이 없으면 한 문장만 표시됩니다. “점검”에서 자세히 확인하세요.</small></div></div>' +
@@ -1253,7 +1253,7 @@
       'settings.about.body': 'O NetLens é totalmente offline: a análise ocorre no navegador, nada é enviado.<br>A captura usa o pktmon nativo do Windows, truncando em 1024 bytes; o limite de log é 4 GB, capturas acima de 20 minutos passam a 512 bytes automaticamente e a página avisa se o limite for atingido.<br>Deduplicação: o pktmon registra o mesmo quadro em várias camadas; o NetLens mescla por 5-tupla + sequência + impressão do payload + janela de 3 ms.<br>A atribuição de processo também usa endpoints UDP (porta local → PID), então streaming e PCDN em UDP aparecem no programa certo.<br>Os bytes são do pacote IP (sem cabeçalho Ethernet); “payload” exclui cabeçalhos TCP/IP e ACKs puros.',
       'help.html':
         '<h2>Três passos</h2><div class="steps">' +
-        '<div class="step"><div class="num">1</div><div class="txt"><b>Capturar</b> — clique duas vezes em <code>NetLens.cmd</code>, aceite o UAC e pressione “Iniciar captura” para escolher a duração (1/3/10/30 min ou personalizada) ou “Amostragem agendada”.' +
+        '<div class="step"><div class="num">1</div><div class="txt"><b>Capturar</b> — clique duas vezes em <code>NetLens.cmd</code>, aceite o UAC; o navegador abre e a captura começa automaticamente. Use “Capturar novamente” para mudar a duração ou agendar amostras.' +
         '<small>Não precisa de Wireshark: usa o pktmon nativo do Windows. Use o PC normalmente durante a captura.</small></div></div>' +
         '<div class="step"><div class="num">2</div><div class="txt"><b>Ler o veredito</b> — a página mostra o veredito diretamente.' +
         '<small>Sem anomalias, aparece só uma frase; abra “Verificações”.</small></div></div>' +

@@ -41,24 +41,45 @@ if ($isAdmin) {
 Write-Banner
 
 $minutes = [math]::Round($Seconds / 60, 1)
-if (-not $ServeOnly) {
-  Write-Host '  马上开始，只有 3 步：' -ForegroundColor White
-  Write-Host '    1) 抓包期间正常上网就行（刷网页、看视频都可以）' -ForegroundColor Gray
-  Write-Host '    2) 不要关闭这个黑色窗口' -ForegroundColor Gray
-  Write-Host ('    3) 抓完 ' + $minutes + ' 分钟后会自动打开浏览器显示结果') -ForegroundColor Gray
-  Write-Host ''
-  Write-Host ('[*] 开始抓包（{0} 秒）…' -f $Seconds) -ForegroundColor Yellow
+function Start-AutoCapture {
+  $sp = Join-Path $capDir 'status.json'
+  Remove-Item $sp -Force -ErrorAction SilentlyContinue
+  $st = [ordered]@{ phase = 'starting'; progress = 0.01; message = '准备抓包'; code = 'starting'; updated = (Get-Date).ToString('o') }
+  $st | ConvertTo-Json -Compress | Set-Content -Path $sp -Encoding UTF8
+  Write-Host ('[*] 抓包已在后台开始（{0} 秒），进度会显示在网页里…' -f $Seconds) -ForegroundColor Yellow
+  return (Start-Job -FilePath (Join-Path $root 'capture.ps1') -ArgumentList $Seconds, $root)
+}
 
-  if (-not (Get-Command pktmon -ErrorAction SilentlyContinue)) {
-    Write-Host '[!] 当前系统没有 pktmon（需要 Windows 10 1809 及以上），跳过抓包，直接打开分析界面。' -ForegroundColor Red
-  } else {
-    try {
-      & (Join-Path $root 'capture.ps1') -Seconds $Seconds -Root $root
-    } catch {
-      Write-Host ('[!] 抓包失败：' + $_.Exception.Message) -ForegroundColor Red
-      Write-Host '    你仍然可以在打开的页面里手动拖入 pcap 文件分析。' -ForegroundColor Yellow
-    }
+function Open-Browser([string]$u) {
+  $log = Join-Path $capDir 'browser.log'
+  try {
+    Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $u + '"') -ErrorAction Stop
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' explorer ok ' + $u)
+    return $true
+  } catch {
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' explorer failed: ' + $_.Exception.Message)
   }
+  try {
+    Start-Process $u -ErrorAction Stop
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' shell ok ' + $u)
+    return $true
+  } catch {
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' shell failed: ' + $_.Exception.Message)
+  }
+  try {
+    Start-Process -FilePath 'rundll32.exe' -ArgumentList ('url.dll,FileProtocolHandler ' + $u) -ErrorAction Stop
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' rundll32 ok ' + $u)
+    return $true
+  } catch {
+    Add-Content -Path $log -Value ((Get-Date).ToString('o') + ' rundll32 failed: ' + $_.Exception.Message)
+  }
+  return $false
+}
+
+if (-not $ServeOnly) {
+  Write-Host ('  打开浏览器后会自动抓包（{0} 秒），进度显示在网页里' -f $Seconds) -ForegroundColor White
+  Write-Host '  抓包期间正常上网即可；不要关闭这个黑色窗口' -ForegroundColor Gray
+  Write-Host ''
 }
 
 # ---------- static files ----------
@@ -143,12 +164,31 @@ Write-Host ('    如果浏览器没有自动打开，请手动访问: ' + $url) 
 Write-Host '    保持本窗口开着；关闭窗口即停止服务。' -ForegroundColor DarkGray
 Write-Host ''
 
+$autoCapture = (-not $ServeOnly)
+if ($autoCapture -and -not (Get-Command pktmon -ErrorAction SilentlyContinue)) {
+  Write-Host '[!] 当前系统没有 pktmon（需要 Windows 10 1809 及以上），跳过抓包。' -ForegroundColor Red
+  $autoCapture = $false
+}
+
+if ($autoCapture) {
+  $sp = Join-Path $capDir 'status.json'
+  Remove-Item $sp -Force -ErrorAction SilentlyContinue
+  $st = [ordered]@{ phase = 'starting'; progress = 0.01; message = '准备抓包'; code = 'starting'; updated = (Get-Date).ToString('o') }
+  $st | ConvertTo-Json -Compress | Set-Content -Path $sp -Encoding UTF8
+}
+
 if (-not $NoBrowser) {
-  Start-Process $url | Out-Null
+  $opened = Open-Browser $url
+  try { Set-Clipboard -Value $url } catch { }
+  if (-not $opened) {
+    Write-Host '    [!] 没能自动打开浏览器，请手动复制上面的地址（已尝试复制到剪贴板）。' -ForegroundColor Yellow
+  }
 }
 
 $running = $true
 $job = $null
+
+if ($autoCapture) { $job = Start-AutoCapture }
 
 try {
   while ($running) {

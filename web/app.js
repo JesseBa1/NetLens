@@ -279,6 +279,48 @@
     }).catch(function () { toast(t('toast.serverFail'), 5000); });
   }
 
+  function isCapturePhase(p) {
+    return ['starting', 'preparing', 'capturing', 'series', 'waiting', 'converting'].indexOf(p) >= 0;
+  }
+
+  function checkInitialStatus() {
+    fetch('/api/status').then(function (r) { return r.json(); }).then(function (s) {
+      if (s && isCapturePhase(s.phase)) watchInitialCapture();
+      else loadFromServer(true);
+    }).catch(function () { loadFromServer(true); });
+  }
+
+  function watchInitialCapture() {
+    var ticks = 0;
+    overlay(true, t('overlay.capture', { pct: 0, msg: statusText({ phase: 'starting', code: 'starting' }) }));
+    function tick() {
+      fetch('/api/status').then(function (r) { return r.json(); }).then(function (s) {
+        if (!s) { overlay(false); loadFromServer(true); return; }
+        if (s.phase === 'done') { overlay(false); loadFromServer(); return; }
+        if (s.phase === 'error') {
+          overlay(false);
+          toast(t('toast.captureFail', { msg: s.message || '' }), 6000);
+          loadFromServer(true);
+          return;
+        }
+        ticks++;
+        if (ticks > 900) {
+          overlay(false);
+          toast(t('toast.captureFail', { msg: '' }), 6000);
+          loadFromServer(true);
+          return;
+        }
+        overlay(true, t('overlay.capture', { pct: Math.round((s.progress || 0) * 100), msg: statusText(s) }));
+        setTimeout(tick, 1500);
+      }).catch(function () {
+        ticks++;
+        if (ticks > 900) { overlay(false); loadFromServer(true); }
+        else setTimeout(tick, 1500);
+      });
+    }
+    tick();
+  }
+
   /* ---------- loading from the local service ---------- */
   function loadFromServer(silent) {
     overlay(true, t('overlay.connecting'));
@@ -1166,7 +1208,7 @@
     state.initialTab = params.get('tab');
     if (params.get('dialog') === '1') { updateDialog(); $('capModal').classList.add('show'); }
     if (params.get('demo') === '1') demo();
-    else if (served) loadFromServer(true);
+    else if (served) checkInitialStatus();
   }
 
   document.addEventListener('DOMContentLoaded', init);
