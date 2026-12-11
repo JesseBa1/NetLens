@@ -286,8 +286,18 @@
   function checkInitialStatus() {
     fetch('/api/status').then(function (r) { return r.json(); }).then(function (s) {
       if (s && isCapturePhase(s.phase)) watchInitialCapture();
-      else loadFromServer(true);
-    }).catch(function () { loadFromServer(true); });
+      else showStartPage();
+    }).catch(function () { showStartPage(); });
+  }
+
+  function showStartPage() {
+    $('dropZone').classList.remove('hidden');
+    $('result').classList.add('hidden');
+    $('btnLast').style.display = 'none';
+    fetch('/api/latest').then(function (r) { return r.json(); }).then(function (m) {
+      var has = m && (m.capture || (m.samples && m.samples.length));
+      $('btnLast').style.display = has ? '' : 'none';
+    }).catch(function () { });
   }
 
   function watchInitialCapture() {
@@ -1080,6 +1090,7 @@
     $('btnPick2').onclick = pick;
     $('btnOpen').onclick = function () { $('fileInput').click(); };
     $('fileInput').onchange = function (e) { loadFile(e.target.files[0]); e.target.value = ''; };
+    $('btnLast').onclick = function () { loadFromServer(true); };
     $('btnDemo2').onclick = function (e) { e.stopPropagation(); demo(); };
 
     var dz = $('droparea');

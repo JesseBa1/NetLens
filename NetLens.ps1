@@ -41,15 +41,6 @@ if ($isAdmin) {
 Write-Banner
 
 $minutes = [math]::Round($Seconds / 60, 1)
-function Start-AutoCapture {
-  $sp = Join-Path $capDir 'status.json'
-  Remove-Item $sp -Force -ErrorAction SilentlyContinue
-  $st = [ordered]@{ phase = 'starting'; progress = 0.01; message = '准备抓包'; code = 'starting'; updated = (Get-Date).ToString('o') }
-  $st | ConvertTo-Json -Compress | Set-Content -Path $sp -Encoding UTF8
-  Write-Host ('[*] 抓包已在后台开始（{0} 秒），进度会显示在网页里…' -f $Seconds) -ForegroundColor Yellow
-  return (Start-Job -FilePath (Join-Path $root 'capture.ps1') -ArgumentList $Seconds, $root)
-}
-
 function Open-Browser([string]$u) {
   $log = Join-Path $capDir 'browser.log'
   try {
@@ -77,7 +68,7 @@ function Open-Browser([string]$u) {
 }
 
 if (-not $ServeOnly) {
-  Write-Host ('  打开浏览器后会自动抓包（{0} 秒），进度显示在网页里' -f $Seconds) -ForegroundColor White
+  Write-Host '  浏览器打开后，在页面里选抓包时长，点「开始抓包」' -ForegroundColor White
   Write-Host '  抓包期间正常上网即可；不要关闭这个黑色窗口' -ForegroundColor Gray
   Write-Host ''
 }
@@ -164,17 +155,10 @@ Write-Host ('    如果浏览器没有自动打开，请手动访问: ' + $url) 
 Write-Host '    保持本窗口开着；关闭窗口即停止服务。' -ForegroundColor DarkGray
 Write-Host ''
 
-$autoCapture = (-not $ServeOnly)
-if ($autoCapture -and -not (Get-Command pktmon -ErrorAction SilentlyContinue)) {
-  Write-Host '[!] 当前系统没有 pktmon（需要 Windows 10 1809 及以上），跳过抓包。' -ForegroundColor Red
-  $autoCapture = $false
-}
+Remove-Item (Join-Path $capDir 'status.json') -Force -ErrorAction SilentlyContinue
 
-if ($autoCapture) {
-  $sp = Join-Path $capDir 'status.json'
-  Remove-Item $sp -Force -ErrorAction SilentlyContinue
-  $st = [ordered]@{ phase = 'starting'; progress = 0.01; message = '准备抓包'; code = 'starting'; updated = (Get-Date).ToString('o') }
-  $st | ConvertTo-Json -Compress | Set-Content -Path $sp -Encoding UTF8
+if (-not $ServeOnly -and -not (Get-Command pktmon -ErrorAction SilentlyContinue)) {
+  Write-Host '[!] 当前系统没有 pktmon（需要 Windows 10 1809 及以上），抓包会失败。' -ForegroundColor Red
 }
 
 if (-not $NoBrowser) {
@@ -187,8 +171,6 @@ if (-not $NoBrowser) {
 
 $running = $true
 $job = $null
-
-if ($autoCapture) { $job = Start-AutoCapture }
 
 try {
   while ($running) {

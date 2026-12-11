@@ -21,8 +21,8 @@
 ## 太长不看
 
 1. 下载 [最新版](https://github.com/JesseBa1/NetLens/releases/latest) 的 zip，解压
-2. 双击 **`NetLens.cmd`** → UAC 点「是」→ 浏览器自动打开并开始抓包
-3. 抓完页面自动切到结果（默认 3 分钟；点「重新抓包」可改时长或定时抽采）
+2. 双击 **`NetLens.cmd`** → UAC 点「是」→ 浏览器自动打开 → 在网页里选抓包时长
+3. 抓完页面自动切到结果（默认 3 分钟，可选 1/10/30 分钟、自定义或定时抽采）
 
 不用装 Wireshark、不用装 Python、不用联网。分析全程在你自己的浏览器里完成。
 
@@ -48,7 +48,7 @@
 
 ### 第 2 步：双击 `NetLens.cmd`
 
-会弹出一个蓝色的"用户帐户控制"弹窗 → 点 **「是」**，随后出现一个控制台窗口，浏览器会自动打开并开始抓包。
+会弹出一个蓝色的"用户帐户控制"弹窗 → 点 **「是」**，随后出现一个控制台窗口，浏览器会自动打开。
 
 > 控制台窗口会显示本地服务地址，**抓包期间不要关**；关闭窗口就停止服务。抓包进度在网页里。
 > 浏览器会自动打开分析页面；如果没打开，按控制台里打印的地址访问。
@@ -56,11 +56,9 @@
 > 为什么要管理员权限？抓包用的是 Windows 自带的 `pktmon` 驱动，必须管理员才能启用。
 > 不想给权限也可以：只分析已有文件时不需要管理员。
 
-### 第 3 步：抓包会自动开始
+### 第 3 步：选抓多久
 
-浏览器打开后，默认按 3 分钟开始抓包，页面顶部显示进度。
-
-想换时长或定时抽采：点「重新抓包」，在弹窗里选：
+浏览器打开后点「开始抓包」，会弹出选择窗口：
 
 ![抓包设置](screenshot-dialog.png)
 
@@ -156,19 +154,6 @@
 历史页长这样（每次抓完自动保存，点一行就能回看）：
 
 ![历史记录](screenshot-history.png)
-
----
-
-## 设计规范
-
-界面按 Zachary Zhang 的 [Frontend Rules That Get AI to Build Clean Interfaces](https://zacharyzhang.com/blog/ai-frontend-design-rules) 重做，完整规则见 [DESIGN.md](DESIGN.md)：
-
-- 字体 **Geist / Geist Mono**（自托管），标题 18px / 600，正文 16 / 14px
-- **90% 中性黑白灰 + 10% 单一强调色**（#0066CC），无渐变、无多余彩色
-- 所有间距是 **4px 的整数倍**；圆角 8–24px
-- 无卡片、无嵌套边框、无分隔线；层级只用对齐和留白
-- 图标用 **Reicon**（24×24 画框、18px 字形、1.5 描边）
-- 次要操作按需出现：历史删除只在悬停/聚焦时显示，导出只在有结果时出现
 
 ---
 
@@ -297,7 +282,6 @@ NetLens\
 │  ├─ i18n.js         中/英/日/韩/葡 文案
 │  ├─ fonts/          Geist / Geist Mono（OFL 许可）
 │  └─ icons/          Reicon 图标许可
-├─ DESIGN.md          设计规范
 ├─ screenshot.png             界面截图
 ├─ screenshot-dialog.png      抓包设置截图
 ├─ captures\          抓包结果（已 gitignore）
@@ -327,7 +311,6 @@ console.log(r.meta, r.checks);
 
 - **字体**：Geist / Geist Mono（Vercel，SIL OFL 1.1），许可见 `web/fonts/OFL.txt`
 - **图标**：Reicon（MIT），许可见 `web/icons/LICENSE.txt`
-- **设计规范**：Zachary Zhang 的 [Frontend Rules That Get AI to Build Clean Interfaces](https://zacharyzhang.com/blog/ai-frontend-design-rules)
 
 ---
 
